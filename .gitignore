@@ -1,0 +1,32 @@
+# Local source material and bulk acquisition pack
+/EduMesh_AI_V4_Complete_Documentation/
+/Dataset/
+
+# Local environment and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated and private data
+/data/local_private/
+/data/external/*
+!/data/external/.gitkeep
+/data/staging/
+/data/curated/
+/artifacts/
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
