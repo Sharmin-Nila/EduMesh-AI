@@ -1,4 +1,4 @@
-# Local source material and bulk acquisition pack
+# Local source material
 /EduMesh_AI_V4_Complete_Documentation/
 /Dataset/
 
@@ -16,8 +16,6 @@ __pycache__/
 
 # Generated and private data
 /data/local_private/
-/data/external/*
-!/data/external/.gitkeep
 /data/staging/
 /data/curated/
 /artifacts/

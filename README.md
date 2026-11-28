@@ -1,30 +1,67 @@
-# HackHive — 10 Alytics
+# EduMesh AI
 
-EduMesh AI is a planned education investment analysis and budgeting project. This repository is the initial collaboration scaffold for the three-member team. It contains the four supplied challenge datasets and no application implementation yet.
+**Explainable education investment and budget planning**
 
-## Team areas
+HackHive — Team 10 Alytics · Education Track · SDG 4 and SDG 12
 
-| Area | Owner | Planned work |
-| --- | --- | --- |
-| `app/views/intelligence/` | UI member 2 | Education, institution, budget history, research and skills screens |
-| `app/views/planning/` | UI member 3 | Budget, project, resource, optimization, scenario and approval screens |
-| `app/components/`, `app/assets/` | Shared, coordinated by member 1 | Reusable UI components and assets |
-| `edumesh/`, `contracts/`, `config/` | Member 1 | Backend logic, service contracts and policy configuration |
-| `data/raw/` | Member 1 | Unmodified challenge CSVs |
-| `data/external/`, `data/demo/`, `data/templates/` | Member 1 | Verified external extracts, clearly labelled demo fixtures and input templates when needed |
-| `tests/` | All members | Backend, UI and integration checks for implemented features |
+## Problem statement
 
-## Data included
+Education systems must improve access, learning, and equity with limited public funds. The constraint is different from place to place: one institution may lack safe classrooms, while another has usable space but too few trained teachers, functioning labs, or practical lessons. New purchases can also overlook equipment that could be repaired, shared, or reused.
 
-The four CSVs in `data/raw/` are copied unchanged from the supplied `Dataset/01_original/` directory:
+National indicators reveal important patterns, but they cannot show whether a particular school needs a building or whether a proposed project is the best use of its available budget. Funding decisions need to connect those broad signals to **verified local needs**, actual costs, existing resources, and protected obligations such as salaries.
 
-- `basic_edu_share.csv`
-- `gender_edu_gap.csv`
-- `learning_adjusted_years.csv`
-- `out_of_school_children.csv`
+**Our central question:** How can an education planner direct the next available unit of funding to the most justified intervention, explain that choice, and show what needs remain unmet?
 
-The bulk acquisition pack, its README files, and the local V4 documentation folder stay outside Git. Add further datasets only when a feature needs them and their source and redistribution terms are checked. Do not commit private institution records, secrets or generated data.
+## Proposed solution
 
-## Collaboration
+EduMesh AI is a decision support project for education planners. The planned system will:
 
-Member 1 owns `main` and shared contracts. UI members should use separate `ui/intelligence-*` and `ui/planning-*` branches; backend work uses `backend/*`. Coordinate changes to shared files. The planned stack is Python with Streamlit, Plotly, pandas, statsmodels, OR-Tools and pytest. Dependencies and run commands will be added with the first implementation.
+1. **Diagnose** gaps in access, learning, gender equity, infrastructure, practical education, and research using data with visible source and year information.
+2. **Verify local needs** from institution records before treating a national trend as a reason to fund a specific project.
+3. **Compare interventions**, including safe reuse, repair, or sharing of existing resources where they provide equivalent service.
+4. **Plan within a protected budget** by keeping salaries and other obligations fixed, then evaluating eligible projects against available funds and education level constraints.
+5. **Explain recommendations** through their evidence, costs, constraints, trade-offs, and remaining unmet demand so an authorized officer can review the plan.
+
+The goal is to support accountable decisions, not to automatically approve or disburse public funds. Missing data will be shown as unknown; simulated examples will be labelled as simulated.
+
+## Why this matters
+
+The same spending pattern cannot solve every education problem. Construction is essential where safe capacity is insufficient. Where capacity already exists, better use of facilities, teaching support, practical equipment, or targeted student support may address a more immediate constraint. Colleges, technical institutions, and universities also have distinct skills and research needs. EduMesh aims to make these differences visible before a budget is allocated.
+
+The project links **SDG 4** (quality education) with **SDG 12** (responsible consumption and production) by examining both educational outcomes and the use of materials, facilities, and procurement funds.
+
+## Current repository status
+
+This repository currently contains the project structure, four original challenge datasets, and the external datasets already downloaded for the project. The UI, backend, optimization engine, and results are planned work; no working application is claimed yet.
+
+| Dataset in [`data/raw/`](data/raw/) | Planned use |
+| --- | --- |
+| `basic_edu_share.csv` | Historical education access and attainment context |
+| `gender_edu_gap.csv` | Gender differences in enrolment |
+| `learning_adjusted_years.csv` | Learning-adjusted years of schooling |
+| `out_of_school_children.csv` | Out-of-school population trends |
+
+These files are unchanged copies of the supplied `Dataset/01_original/` challenge data.
+
+The downloaded collection is under [`data/external/`](data/external/):
+
+| Collection | Contents |
+| --- | --- |
+| `wdi/` | World Bank indicator panel, per-indicator and per-domain extracts, country metadata, and coverage information |
+| `official_files/` | HCI and HCI+ data, a UIS SDG 4 archive, and a UGC annual report |
+| `hci_plus_bangladesh_niger.csv` | Bangladesh and Niger extract from HCI+ |
+
+Download status and source URLs are recorded in `data/external/run_report.json` and `data/external/official_files/download_log.csv`. The datasets have different definitions, dates, and coverage. They are inputs for future analysis, not evidence that the proposed policy engine has been implemented or that a particular intervention is justified. The original acquisition pack's README files, download tools, empty templates, and the local V4 documentation folder are excluded from Git.
+
+## Project structure and team ownership
+
+| Path | Responsibility |
+| --- | --- |
+| `app/views/intelligence/` | Education and investment intelligence UI |
+| `app/views/planning/` | Budget and policy planning UI |
+| `app/components/`, `app/assets/` | Shared interface components and assets |
+| `edumesh/`, `contracts/`, `config/` | Shared contracts, backend logic, and policy configuration |
+| `data/` | Challenge data and future verified or clearly labelled demo inputs |
+| `tests/` | Backend, UI, and integration checks as features are built |
+
+The two UI areas are being developed by separate team members. Shared contracts and backend integration are owned centrally so both areas use the same definitions and data. Planned implementation uses Python, Streamlit, Plotly, pandas, statsmodels, and OR-Tools; setup instructions will be added with the first runnable feature.

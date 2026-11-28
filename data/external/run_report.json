@@ -1,0 +1,313 @@
+{
+  "wdi": [
+    {
+      "dataset": "education_spending_gdp",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 2239,
+      "error": ""
+    },
+    {
+      "dataset": "education_spending_govt",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 2279,
+      "error": ""
+    },
+    {
+      "dataset": "current_education_spending",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1107,
+      "error": ""
+    },
+    {
+      "dataset": "primary_spending_per_student",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 728,
+      "error": ""
+    },
+    {
+      "dataset": "secondary_spending_per_student",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 663,
+      "error": ""
+    },
+    {
+      "dataset": "tertiary_spending_per_student",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 668,
+      "error": ""
+    },
+    {
+      "dataset": "primary_expenditure_share",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 709,
+      "error": ""
+    },
+    {
+      "dataset": "secondary_expenditure_share",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 718,
+      "error": ""
+    },
+    {
+      "dataset": "tertiary_expenditure_share",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 757,
+      "error": ""
+    },
+    {
+      "dataset": "rd_spending_gdp",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1310,
+      "error": ""
+    },
+    {
+      "dataset": "researchers_per_million",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1142,
+      "error": ""
+    },
+    {
+      "dataset": "scientific_articles",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 2758,
+      "error": ""
+    },
+    {
+      "dataset": "patent_resident_applications",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1740,
+      "error": ""
+    },
+    {
+      "dataset": "patent_nonresident_applications",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1876,
+      "error": ""
+    },
+    {
+      "dataset": "gdp_per_capita_ppp",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 3161,
+      "error": ""
+    },
+    {
+      "dataset": "population",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 3472,
+      "error": ""
+    },
+    {
+      "dataset": "rural_population_pct",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 3472,
+      "error": ""
+    },
+    {
+      "dataset": "population_density",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 3229,
+      "error": ""
+    },
+    {
+      "dataset": "population_growth",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 3471,
+      "error": ""
+    },
+    {
+      "dataset": "inflation_pct",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 2941,
+      "error": ""
+    },
+    {
+      "dataset": "internet_users_pct",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 2904,
+      "error": ""
+    },
+    {
+      "dataset": "electricity_access_pct",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 3225,
+      "error": ""
+    },
+    {
+      "dataset": "poverty_national_line",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 799,
+      "error": ""
+    },
+    {
+      "dataset": "primary_pupil_teacher_ratio",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1210,
+      "error": ""
+    },
+    {
+      "dataset": "secondary_pupil_teacher_ratio",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 928,
+      "error": ""
+    },
+    {
+      "dataset": "primary_trained_teachers",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1303,
+      "error": ""
+    },
+    {
+      "dataset": "secondary_trained_teachers",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 980,
+      "error": ""
+    },
+    {
+      "dataset": "primary_completion",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 2050,
+      "error": ""
+    },
+    {
+      "dataset": "lower_secondary_completion",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1961,
+      "error": ""
+    },
+    {
+      "dataset": "primary_enrolment_net",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1159,
+      "error": ""
+    },
+    {
+      "dataset": "secondary_enrolment_net",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 954,
+      "error": ""
+    },
+    {
+      "dataset": "tertiary_enrolment_gross",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1988,
+      "error": ""
+    },
+    {
+      "dataset": "vocational_secondary_pupils",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1096,
+      "error": ""
+    },
+    {
+      "dataset": "youth_neet",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1647,
+      "error": ""
+    },
+    {
+      "dataset": "unemployment_advanced_education",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1621,
+      "error": ""
+    },
+    {
+      "dataset": "unemployment_basic_education",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1648,
+      "error": ""
+    },
+    {
+      "dataset": "unemployment_intermediate_education",
+      "status": "OK",
+      "rows": 3472,
+      "nonmissing": 1647,
+      "error": ""
+    }
+  ],
+  "files": [
+    {
+      "filename": "hci_plus_index_panel.csv",
+      "status": "OK",
+      "bytes": 783115,
+      "sha256": "64a8e3e47205779e394bce1002404034857e4bff4e54383b7eb6f25ce6dacc10",
+      "url": "https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv",
+      "error": ""
+    },
+    {
+      "filename": "hci_2020_original.xlsx",
+      "status": "OK",
+      "bytes": 279854,
+      "sha256": "1cf2ddf10b386a5fb8439a3d6294736fe7d8d9ba3b4152a58f2022095ccbbf95",
+      "url": "https://datacatalogfiles.worldbank.org/ddh-published-v2/0038030/1/DR0046209/hci_data_september_2020.xlsx",
+      "error": ""
+    },
+    {
+      "filename": "uis_sdg4_feb2026.zip",
+      "status": "OK",
+      "bytes": 34266318,
+      "sha256": "8f68d5d01e2f3d8cdb20dd5149da126fc21d7915f86a003cf56e88a40e1bfce5",
+      "url": "https://download.uis.unesco.org/bdds/202602/SDG.zip",
+      "error": ""
+    },
+    {
+      "filename": "bangladesh_education_statistics_2023.pdf",
+      "status": "FAILED",
+      "bytes": 0,
+      "sha256": "",
+      "url": "https://shed.portal.gov.bd/sites/default/files/files/shed.portal.gov.bd/page/dfa38b0f_d002_4857_b38f_bf2336754015/Bangladesh%20Education%20Statistics%202023_compressed.pdf",
+      "error": "<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+    },
+    {
+      "filename": "apss_2024.pdf",
+      "status": "FAILED",
+      "bytes": 0,
+      "sha256": "",
+      "url": "https://dpe.portal.gov.bd/sites/default/files/files/dpe.portal.gov.bd/publications/a4ec0dbe_7524_4fd8_95cd_9e0970b8fa81/Annual%20Primary%20School%20Statistics%20%28APSS%29%202024_Main%20Report_Final.pdf",
+      "error": "<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+    },
+    {
+      "filename": "ugc_annual_report_2023.pdf",
+      "status": "OK",
+      "bytes": 14448008,
+      "sha256": "28d68745e13d6d36a04247a6bd2203bba1ac919a03f125e759dba24a3fbfb85c",
+      "url": "https://www.ugc.gov.bd/storage/upload/service-content/20260706/20260706_VTgd7MBOkJXJmzs45lnl.pdf",
+      "error": ""
+    }
+  ]
+}

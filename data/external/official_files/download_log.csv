@@ -1,0 +1,7 @@
+﻿filename,status,bytes,sha256,url,error
+hci_plus_index_panel.csv,OK,783115,64a8e3e47205779e394bce1002404034857e4bff4e54383b7eb6f25ce6dacc10,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,
+hci_2020_original.xlsx,OK,279854,1cf2ddf10b386a5fb8439a3d6294736fe7d8d9ba3b4152a58f2022095ccbbf95,https://datacatalogfiles.worldbank.org/ddh-published-v2/0038030/1/DR0046209/hci_data_september_2020.xlsx,
+uis_sdg4_feb2026.zip,OK,34266318,8f68d5d01e2f3d8cdb20dd5149da126fc21d7915f86a003cf56e88a40e1bfce5,https://download.uis.unesco.org/bdds/202602/SDG.zip,
+bangladesh_education_statistics_2023.pdf,FAILED,0,,https://shed.portal.gov.bd/sites/default/files/files/shed.portal.gov.bd/page/dfa38b0f_d002_4857_b38f_bf2336754015/Bangladesh%20Education%20Statistics%202023_compressed.pdf,<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+apss_2024.pdf,FAILED,0,,https://dpe.portal.gov.bd/sites/default/files/files/dpe.portal.gov.bd/publications/a4ec0dbe_7524_4fd8_95cd_9e0970b8fa81/Annual%20Primary%20School%20Statistics%20%28APSS%29%202024_Main%20Report_Final.pdf,<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+ugc_annual_report_2023.pdf,OK,14448008,28d68745e13d6d36a04247a6bd2203bba1ac919a03f125e759dba24a3fbfb85c,https://www.ugc.gov.bd/storage/upload/service-content/20260706/20260706_VTgd7MBOkJXJmzs45lnl.pdf,

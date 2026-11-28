@@ -1,0 +1,9 @@
+﻿country_code,country,year,eys_mf,hlo_mf,lays_mf,source_line_zero_based,source_url,data_status
+BGD,Bangladesh,2010,7.71067476272583,,,69,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT
+BGD,Bangladesh,2015,8.114625930786133,334.6099853515625,4.524151552538387,70,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT
+BGD,Bangladesh,2020,8.758288383483887,346.7298583984375,5.288469243670231,71,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT
+BGD,Bangladesh,2025,9.691844940185547,346.7298583984375,5.867150053964124,72,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT
+NER,Niger,2010,3.423804759979248,370.34295654296875,2.12872180536707,579,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT
+NER,Niger,2015,4.337190628051758,304.9222412109375,2.2340510577115786,580,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT
+NER,Niger,2020,4.668861389160156,318.7386474609375,2.5064418963855424,581,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT
+NER,Niger,2025,4.549079418182373,318.7386474609375,2.422043823727008,582,https://raw.githubusercontent.com/worldbank/HCI-Plus/main/03_output/hci_plus/hci_plus_index_panel.csv,SOURCE_EXTRACT

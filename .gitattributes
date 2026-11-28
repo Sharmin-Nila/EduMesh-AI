@@ -1,2 +1,4 @@
 # Preserve the supplied challenge CSVs byte for byte.
 data/raw/*.csv -text
+# Keep downloaded datasets and source files unchanged.
+data/external/** -text
