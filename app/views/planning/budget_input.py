@@ -69,7 +69,7 @@ def show_budget_sandbox(defaults):
         y2="To:Q",
         color=alt.Color("Kind:N", title=None),
         tooltip=["Step:N", "From:Q", "To:Q"],
-    ), use_container_width=True)
+    ), width="stretch")
     if st.button("Review mock budget", disabled=available < 0):
         st.success(f"Draft passes the protected-cost check. Available funds: {available / 100:,.2f} crore BDT.")
 

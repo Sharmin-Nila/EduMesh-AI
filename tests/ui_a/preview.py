@@ -1,4 +1,4 @@
-"""Temporary runner for the UI A screens until app/Home.py exists.
+"""Standalone UI A preview retained for focused screen development.
 
 Run from the repository root:
     python -m streamlit run tests/ui_a/preview.py
@@ -22,7 +22,7 @@ from app.views.intelligence import (
     registry,
     research_skills,
 )
-from mock_registry import CASES
+from app.demo.registry import CASES
 from mock_services import MockServices
 
 SCREENS = {

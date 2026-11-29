@@ -31,6 +31,9 @@ def _chart(result, chart):
 def render(services, context):
     st.header("Research, industry and skills")
     st.caption("Higher education only. These results are not school learning outcomes.")
+    if not context.get("snapshot_id"):
+        st.info("Validate a demo institution registry case to inspect research metrics.")
+        return
     result = fetch("research and skills",
                    lambda: services.research_skills(context["snapshot_id"]))
     if result is None:

@@ -36,6 +36,10 @@ def _replace_table(name, records):
     st.session_state[BASE][name] = deepcopy(records)
     st.session_state[f"registry_version_{name}"] += 1  # gives a fresh editor
     st.session_state.pop(RESULT, None)
+    context = st.session_state.get("context")
+    if context is not None:
+        context["run_id"] = None
+        context["registry_draft_changed"] = True
 
 
 def load_draft(tables):
@@ -245,6 +249,10 @@ def render(services, context):
             _table_input(name, columns[name])
 
     records = st.session_state[CURRENT]
+    saved = st.session_state.get(RESULT)
+    if saved is not None and saved["records"] != records:
+        context["run_id"] = None
+        context["registry_draft_changed"] = True
     empty = not records["institutions"]
     if empty:
         st.info("Upload a CSV or add rows to the Institutions table to begin.")
@@ -260,6 +268,7 @@ def render(services, context):
         if result.get("status") == "VALID":
             context["snapshot_id"] = result["snapshot_id"]
             context["run_id"] = None  # an earlier solution no longer applies
+            context["registry_draft_changed"] = False
             st.rerun()
 
     saved = st.session_state.get(RESULT)

@@ -1,26 +1,11 @@
 """Standalone Planning UI preview for Member 3."""
-import json
-from pathlib import Path
 
 import streamlit as st
 
+from app.services import MockServices
 from app.views.planning import (
     approval_impact, budget_input, explanations, optimize, projects, resources, scenarios,
 )
-
-
-class PlanningPreviewServices:
-    """Local fixture adapter pending the team's shared service contract."""
-
-    def __init__(self):
-        fixture_path = Path(__file__).with_name("preview_fixtures.json")
-        self.fixture_path = fixture_path
-        self.data = None
-
-    def planning_fixture(self):
-        if self.data is None:
-            self.data = json.loads(self.fixture_path.read_text(encoding="utf-8"))
-        return self.data
 
 
 def render(services, context):
@@ -51,4 +36,4 @@ def render(services, context):
 
 if __name__ == "__main__":
     st.set_page_config(page_title="EduMesh · Planning preview", layout="wide")
-    render(PlanningPreviewServices(), st.session_state)
+    render(MockServices(), st.session_state)

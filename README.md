@@ -32,7 +32,25 @@ The project links **SDG 4** (quality education) with **SDG 12** (responsible con
 
 ## Current repository status
 
-This repository currently contains the project structure, four original challenge datasets, and the external datasets already downloaded for the project. The UI, backend, optimization engine, and results are planned work; no working application is claimed yet.
+This repository contains a runnable **UI demonstration** with five workspaces: Overview, Diagnosis, Budget & registry, Optimize & circular, and Evidence & approval. The screens use clearly labelled historical extracts, reported figures, and fixed simulated cases. Registry validation works for the supplied demo cases only; planning results are precomputed fixtures and do not recalculate from the registry. The backend solver and approval service are not connected yet.
+
+### Run the UI
+
+From the repository root in PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app/Home.py
+```
+
+Open the local URL printed by Streamlit. In **Budget & registry → Institution registry**, load a demo case and select **Validate and create snapshot** to inspect its local metrics in **Diagnosis**. In **Optimize & circular → Scenario lab**, load a reference result to inspect its portfolio and explanation. The two fixture sets are separate until backend integration.
+
+To run the UI checks:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ui_a tests/integration -q
+```
 
 | Dataset in [`data/raw/`](data/raw/) | Planned use |
 | --- | --- |
@@ -64,4 +82,4 @@ Download status and source URLs are recorded in `data/external/run_report.json` 
 | `data/` | Challenge data and future verified or clearly labelled demo inputs |
 | `tests/` | Backend, UI, and integration checks as features are built |
 
-The two UI areas are being developed by separate team members. Shared contracts and backend integration are owned centrally so both areas use the same definitions and data. Planned implementation uses Python, Streamlit, Plotly, pandas, statsmodels, and OR-Tools; setup instructions will be added with the first runnable feature.
+The two UI areas are developed by separate team members. The shared UI shell and mock service keep their definitions and status labels consistent. Backend integration is a later stage; the planned analytical stack includes Python, Streamlit, Plotly, pandas, statsmodels, and OR-Tools.

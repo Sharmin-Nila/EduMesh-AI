@@ -146,6 +146,9 @@ def _section(result, title, group):
 
 
 def _institution_efficiency(services, context):
+    if not context.get("snapshot_id"):
+        st.info("Load a demo case in Institution registry and validate it to inspect local metrics.")
+        return
     result = fetch("efficiency metrics", lambda: services.diagnose(context["snapshot_id"]))
     if result is None:
         return

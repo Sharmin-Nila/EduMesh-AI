@@ -84,5 +84,5 @@ def show_comparison(baseline, loaded, label):
             color=alt.Color("Portfolio:N", title=None),
             tooltip=[f"{label}:N", "Portfolio:N", alt.Tooltip("Crore BDT:Q", format=".2f")],
         ).properties(height=max(180, 28 * (len(rows) // 2))),
-        use_container_width=True,
+        width="stretch",
     )
