@@ -50,7 +50,7 @@ def _benchmark(profiles):
         xaxis_title="Mean secondary net enrolment (%)",
         yaxis_title="Learning-adjusted years of schooling",
     )
-    show_chart(figure, first, "Countries; mock shows only the selected points",
+    show_chart(figure, first, "Selected countries and fitted historical benchmark",
                sources=benchmark["source_refs"], period=benchmark["period"],
                data_status=benchmark["data_status"])
     st.caption(

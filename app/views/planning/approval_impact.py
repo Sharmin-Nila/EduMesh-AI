@@ -9,14 +9,16 @@ def render(services, context):
     current = data[scenario]
     result = current["result"]
     st.subheader("Draft review")
-    st.caption("MOCK · Unverified reference allocation")
+    st.caption("Verified solver result · fictional V4 planning scope")
     reviewer = st.text_input("Reviewer")
     reason = st.text_area("Review reason")
-    selected = set(result["selected"])
+    selected = set(result["selected"] or ())
     names = [p["name"] for p in current["projects"] if p["id"] in selected]
     brief = "\n".join([
-        "# Planning brief · MOCK",
-        f"Reference scenario: {scenario}",
+        "# EduMesh planning brief · simulated",
+        f"Scenario: {scenario}",
+        f"Solver status: {result['status']}",
+        f"Input hash: {result['input_hash']}",
         f"Allocated: {crore(result['spent'])}",
         f"Protected salary: {crore(result['salary'])}",
         f"Unallocated: {crore(result['unallocated'])}",
@@ -24,18 +26,30 @@ def render(services, context):
         f"Source: {data['source']}",
         f"Reviewer: {reviewer.strip() or 'Pending'}",
         f"Review reason: {reason.strip() or 'Pending'}",
-        "Approval status: Unverified mock draft",
+        "Approval status: Human review only; no spending authorization",
     ])
     st.text(brief)
     pending = context.get("planning_preview_pending", False)
-    st.download_button("Download mock draft", brief, file_name="planning-draft.md",
-                       mime="text/markdown", disabled=pending)
-    st.button("Approve plan", disabled=True)
+    st.download_button("Download planning draft", brief, file_name="planning-draft.md",
+                       mime="text/markdown", disabled=pending or not result.get("verified"))
+    if st.button("Record human review", disabled=pending or not result.get("verified")):
+        try:
+            receipt = services.record_review(scenario, reviewer, reason)
+        except ValueError as error:
+            st.error(str(error))
+        else:
+            st.success(f"Review recorded for input {receipt['input_hash'][:12]}.")
     if pending:
         st.warning("Load the pending scenario result before downloading its draft.")
-    st.caption("Approval requires a current result verified by the connected service.")
+    st.caption("A recorded review documents scrutiny of this exact result; it does not authorize expenditure.")
     st.subheader("Decision history")
-    st.info("No recorded decisions for this simulated plan.")
+    history = services.review_history()
+    if history:
+        st.dataframe([{"Time (UTC)": row["timestamp_utc"], "Reviewer": row["reviewer"],
+                       "Reason": row["reason"], "Input": row["input_hash"][:12],
+                       "Points": row["points"]} for row in history], hide_index=True)
+    else:
+        st.info("No reviews recorded yet.")
 
     st.subheader("SDG 12 plan and actuals")
     reuse = data["reuse"]

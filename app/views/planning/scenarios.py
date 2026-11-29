@@ -30,18 +30,24 @@ def render(services, context):
             key == "replacement", data["floors"]["primary"],
         )
     ), None)
-    if matching is None:
-        st.info("There is no saved result for these inputs. A connected re-solve is required.")
-    if st.button("Load reference result", type="primary", disabled=matching is None):
-        context["planning_preview_scenario"] = matching
+    if st.button("Solve scenario", type="primary"):
+        if matching is not None:
+            context["planning_preview_scenario"] = matching
+        else:
+            services.solve_scenario(total_crore=budget, seats=seats,
+                                    replacement=replacement, primary_floor=minimum)
+        context["planning_preview_pending"] = False
+        st.rerun()
     scenario = context.get("planning_preview_scenario", "baseline")
     context["planning_preview_scenario"] = scenario
-    context["planning_preview_pending"] = matching != scenario
-    st.caption(f"Showing: {next(label for label, key in SCENARIOS.items() if key == scenario)}")
+    st.caption(f"Showing: {next((label for label, key in SCENARIOS.items() if key == scenario), 'Custom scenario')}")
     if scenario == "baseline":
         return
     current = data[scenario]
     result = current["result"]
+    if result["selected"] is None:
+        st.warning(f"No portfolio: {result['status']}. Protected shortfall or rules need review.")
+        return
     baseline = data["baseline"]
     st.subheader("Compared with baseline")
     original = baseline["result"]

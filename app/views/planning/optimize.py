@@ -9,15 +9,8 @@ from ._display import CRORE, crore, project_table
 def render(services, context):
     data = services.planning_fixture()
     current = data[context["planning_preview_scenario"]]
-    examples = data["portfolio_examples"]
-    choice = st.selectbox(
-        "Portfolio display example", ["Loaded scenario", *examples],
-        help="Other choices demonstrate standalone mock result states.",
-    )
-    result = current["result"] if choice == "Loaded scenario" else examples[choice]
-    if choice != "Loaded scenario":
-        st.caption("Standalone mock result example.")
-    st.caption(f"Reference solver status: {result['status']}")
+    result = current["result"]
+    st.caption(f"CP-SAT solver status: {result['status']} · input {result['input_hash'][:12]}")
 
     if result["selected"] is None:
         message = result.get("message", "The solver returned no portfolio.")
@@ -34,7 +27,8 @@ def render(services, context):
             st.write(issue)
         return
 
-    st.caption("Independent verification is unavailable in this preview.")
+    st.caption("Independent constraint verification passed." if result.get("verified")
+               else "Independent verification is unavailable.")
     salary, spent, unallocated, score = st.columns(4)
     if "salary" in result:
         salary.metric("Protected salary", crore(result["salary"]))

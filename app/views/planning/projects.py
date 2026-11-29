@@ -27,7 +27,7 @@ def render(services, context):
         else:
             st.write(project["reason"].capitalize())
         st.caption(data["source"])
-        st.caption("Institution links will use the shared registry snapshot when connected.")
+        st.caption("This fictional planning scope requires a complete verified registry before live institution links.")
         components = dict(zip(
             ["Need", "Equity", "Resource use", "Readiness", "Evidence"], project["components"],
         ))

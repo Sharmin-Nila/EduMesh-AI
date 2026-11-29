@@ -1,7 +1,7 @@
-"""EduMesh's five-workspace UI demonstration.
+"""EduMesh's five-workspace local decision-support application.
 
 Run from the repository root with: python -m streamlit run app/Home.py
-All displayed planning results are fixed mock references, not a live solve.
+Historical signals and fictional planning cases are computed locally.
 """
 
 import sys
@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
 import streamlit as st
 
 from app.demo.registry import CASES
-from app.services import MockServices
+from app.local_services import LocalServices
 from app.views.intelligence import (
     budget_history, diagnosis, efficiency, overview, registry, research_skills,
 )
@@ -54,7 +54,7 @@ WORKSPACES = {
         },
     ),
     "Evidence & approval": (
-        "Trace a decision and export an unverified draft for human review.",
+        "Trace a decision, export the simulated plan and record human review.",
         {
             "Decision explanations": explanations,
             "Review and impact": approval_impact,
@@ -70,7 +70,7 @@ DEFAULT_CONTEXT = {
     "run_id": None,
     "currency": "BDT",
     "display_units": "crore",
-    "data_mode": "MOCK",
+    "data_mode": "CONNECTED",
     "planning_preview_scenario": "baseline",
     "planning_preview_pending": False,
     "registry_draft_changed": False,
@@ -93,7 +93,7 @@ def _load_registry_case(case_name, context):
 def _sidebar(context):
     st.sidebar.markdown("## EduMesh AI")
     st.sidebar.caption("Education investment decision support")
-    st.sidebar.warning("SIMULATED UI DEMO · No live policy calculation")
+    st.sidebar.warning("LOCAL BACKEND · Planning inputs are fictional")
     workspace = st.sidebar.radio("Workspace", list(WORKSPACES), key="edumesh_workspace")
     description, views = WORKSPACES[workspace]
     view_name = st.sidebar.radio(
@@ -115,8 +115,8 @@ def _sidebar(context):
         )
     if workspace in ("Optimize & circular", "Evidence & approval"):
         st.sidebar.caption(
-            "Planning uses a separate fixed reference fixture. Registry edits do not "
-            "recalculate it in this UI demo."
+            "Planning uses the fictional V4 reference scope. Its payroll and institution "
+            "scope differ from the sample registry; validate the full scope for a live plan."
         )
     return workspace, description, view_name, views[view_name]
 
@@ -129,16 +129,15 @@ def main():
         initial_sidebar_state="expanded",
     )
     context = _context()
-    services = MockServices()
+    services = LocalServices(context)
     workspace, description, view_name, view = _sidebar(context)
 
     st.caption("HACKHIVE · TEAM 10 ALYTICS · EDUCATION TRACK")
     st.title("EduMesh AI")
     st.markdown("**Invest smarter. Learn better. Use resources responsibly.**")
     st.info(
-        "SIMULATED UI DEMO — Historical extracts, reported reference figures, and "
-        "fictional institution and budget cases are labelled in their panels. "
-        "No backend solver or approval service is connected."
+        "LOCAL BACKEND — Historical models and the CP-SAT portfolio run from supplied "
+        "data and the fictional V4 reference case. No simulated allocation authorizes expenditure."
     )
     st.caption(f"{workspace} / {view_name} · {description}")
 
@@ -153,8 +152,8 @@ def main():
         if context["planning_preview_pending"]:
             st.warning("A different reference scenario is selected. Load it in Scenario lab.")
         st.caption(
-            "Planning panels use precomputed reference cases. Their values are not "
-            "recomputed from the registry or draft budget controls."
+            "Planning uses a separate fictional reference scope. Scenario changes trigger "
+            "a new solve; the sample registry is not a complete budget scope."
         )
 
     view.render(services, context)

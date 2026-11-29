@@ -2,7 +2,12 @@ import streamlit as st
 
 
 def render(services, context):
-    reuse = services.planning_fixture()["reuse"]
+    data = services.planning_fixture()
+    bundle = data[context["planning_preview_scenario"]]["reuse"]
+    reuse = dict(data["reuse"])
+    reuse.update(required=bundle["demand"], surplus=data[context["planning_preview_scenario"]]["stock"],
+                 transferred=bundle["transferred"], purchased=bundle["purchased"],
+                 reuse_bdt=bundle["material_cost_bdt"], new_bdt=bundle["all_new_material_cost_bdt"])
     st.subheader("Reusable sustainability readers")
     supplied = reuse["transferred"] + reuse["purchased"]
     demand, stock, unmet = st.columns(3)
@@ -27,14 +32,14 @@ def render(services, context):
             "Condition and compatibility": "New · Matching edition",
         },
     ])
-    st.caption("Repair and sharing have no cost or quantity data in this mock fixture.")
+    st.caption("This reference case contains no repairable readers; stock is compatible and transfer costs are included.")
 
     st.subheader("Cost comparison")
     reuse_cost, new_cost, savings = st.columns(3)
     reuse_cost.metric("Transfer + purchase", f"BDT {reuse['reuse_bdt']:,}")
     new_cost.metric("Buy all new", f"BDT {reuse['new_bdt']:,}")
     if supplied == reuse["required"]:
-        savings.metric("Net material savings", f"BDT {reuse['new_bdt'] - reuse['reuse_bdt']:,}")
+        savings.metric("Modelled material cost avoided", f"BDT {reuse['new_bdt'] - reuse['reuse_bdt']:,}")
         st.caption(
             f"Both options supply {reuse['required']} readers. "
             "The difference is already reflected in the reference cost of project A11."

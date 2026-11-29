@@ -6,6 +6,7 @@ def crore(amount_bdt):
 
 
 def project_table(projects, selected):
+    selected = set(selected or ())
     return [
         {
             "Project": f"{p['id']} · {p['name']}",

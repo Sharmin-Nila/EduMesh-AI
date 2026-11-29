@@ -1,6 +1,12 @@
-# UI demonstration and checks; backend dependencies will be added separately.
+# Streamlit application, historical models, and constrained planning engine.
 streamlit>=1.57,<2
 altair>=5,<7
 plotly>=5.20,<7
 pandas>=2.2,<4
+numpy>=2,<3
+scikit-learn>=1.5,<2
+statsmodels>=0.14,<1
+ortools>=9.10,<10
+pyarrow>=18,<25
+joblib>=1.4,<2
 pytest>=8,<10

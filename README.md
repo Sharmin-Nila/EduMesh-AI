@@ -12,15 +12,15 @@ National indicators reveal important patterns, but they cannot show whether a pa
 
 **Our central question:** How can an education planner direct the next available unit of funding to the most justified intervention, explain that choice, and show what needs remain unmet?
 
-## Proposed solution
+## Solution
 
-EduMesh AI is a decision support project for education planners. The planned system will:
+EduMesh AI is a decision support project for education planners. The local application can:
 
-1. **Diagnose** gaps in access, learning, gender equity, infrastructure, practical education, and research using data with visible source and year information.
-2. **Verify local needs** from institution records before treating a national trend as a reason to fund a specific project.
-3. **Compare interventions**, including safe reuse, repair, or sharing of existing resources where they provide equivalent service.
-4. **Plan within a protected budget** by keeping salaries and other obligations fixed, then evaluating eligible projects against available funds and education level constraints.
-5. **Explain recommendations** through their evidence, costs, constraints, trade-offs, and remaining unmet demand so an authorized officer can review the plan.
+1. **Diagnose** historical access, gender and learning signals with source and year information. The learning-conversion benchmark and enrolment forecast are reproduced from the supplied challenge data.
+2. **Validate local records** and create a content-derived registry snapshot. Missing denominators and outcomes stay unknown.
+3. **Compare interventions**, including compatible resource reuse, repair or purchase at equal service. The fictional reference case includes exact resource costs once in project cost.
+4. **Solve a protected budget** with OR-Tools CP-SAT. Salary, other obligations, level floors and caps, prerequisites, conflicts, fund limits, safety requirements and stock are hard constraints. An independent verifier checks each returned allocation.
+5. **Explain a portfolio** through re-solved project alternatives and record a human review against an exact input hash.
 
 The goal is to support accountable decisions, not to automatically approve or disburse public funds. Missing data will be shown as unknown; simulated examples will be labelled as simulated.
 
@@ -32,9 +32,9 @@ The project links **SDG 4** (quality education) with **SDG 12** (responsible con
 
 ## Current repository status
 
-This repository contains a runnable **UI demonstration** with five workspaces: Overview, Diagnosis, Budget & registry, Optimize & circular, and Evidence & approval. The screens use clearly labelled historical extracts, reported figures, and fixed simulated cases. Registry validation works for the supplied demo cases only; planning results are precomputed fixtures and do not recalculate from the registry. The backend solver and approval service are not connected yet.
+The five-workspace Streamlit app uses a local backend. The four challenge CSVs are normalized with missing values preserved; historical learning and forecast models are backtested. Registry validation accepts edited records and computes the metrics supported by them. Planning inputs and project evidence come from the **fictional V4 reference case**; scenario and budget changes run a fresh solve. The sample registry is a partial illustration and its payroll does not reconcile to that portfolio, so it cannot serve as a live planning scope. Budget-to-learning, infrastructure-return, research-productivity and peer DEA models remain unavailable until comparable verified data exist. A human review log does not grant financial approval.
 
-### Run the UI
+### Run the app
 
 From the repository root in PowerShell:
 
@@ -44,12 +44,22 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app/Home.py
 ```
 
-Open the local URL printed by Streamlit. In **Budget & registry → Institution registry**, load a demo case and select **Validate and create snapshot** to inspect its local metrics in **Diagnosis**. In **Optimize & circular → Scenario lab**, load a reference result to inspect its portfolio and explanation. The two fixture sets are separate until backend integration.
+Open the local URL printed by Streamlit. In **Budget & registry → Institution registry**, load or edit a case and select **Validate and create snapshot**. In **Optimize & circular → Scenario lab**, change inputs and select **Solve scenario**. The local review log is stored under ignored `data/local_private/`.
 
-To run the UI checks:
+The backend also runs without Streamlit:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/ui_a tests/integration -q
+python -m edumesh.cli inventory
+python -m edumesh.cli train
+python -m edumesh.cli demo --rural-seats 1050
+```
+
+`train` writes dataset hashes, feature tables, splits, the fitted forecast pipeline and evaluation report under ignored `artifacts/`. The historical forecast uses training target years through 2012, validation in 2013–14 and an untouched 2015–19 test period. The LCG fit is a cross-country association, not a causal estimate.
+
+To run the checks:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
 | Dataset in [`data/raw/`](data/raw/) | Planned use |
@@ -69,7 +79,7 @@ The downloaded collection is under [`data/external/`](data/external/):
 | `official_files/` | HCI and HCI+ data, a UIS SDG 4 archive, and a UGC annual report |
 | `hci_plus_bangladesh_niger.csv` | Bangladesh and Niger extract from HCI+ |
 
-Download status and source URLs are recorded in `data/external/run_report.json` and `data/external/official_files/download_log.csv`. The datasets have different definitions, dates, and coverage. They are inputs for future analysis, not evidence that the proposed policy engine has been implemented or that a particular intervention is justified. The original acquisition pack's README files, download tools, empty templates, and the local V4 documentation folder are excluded from Git.
+Download status and source URLs are recorded in `data/external/run_report.json` and `data/external/official_files/download_log.csv`. The downloaded WDI indicators and official files have different definitions, dates, and coverage; their presence alone does not qualify a budget-outcome or institutional model. The original acquisition pack's README files, download tools, empty templates, and the local V4 documentation folder are excluded from Git.
 
 ## Project structure and team ownership
 
@@ -78,8 +88,8 @@ Download status and source URLs are recorded in `data/external/run_report.json` 
 | `app/views/intelligence/` | Education and investment intelligence UI |
 | `app/views/planning/` | Budget and policy planning UI |
 | `app/components/`, `app/assets/` | Shared interface components and assets |
-| `edumesh/`, `contracts/`, `config/` | Shared contracts, backend logic, and policy configuration |
+| `edumesh/` | Dataset adapters, validation, metrics, historical models, scoring, solver, explanation and audit |
 | `data/` | Challenge data and future verified or clearly labelled demo inputs |
 | `tests/` | Backend, UI, and integration checks as features are built |
 
-The two UI areas are developed by separate team members. The shared UI shell and mock service keep their definitions and status labels consistent. Backend integration is a later stage; the planned analytical stack includes Python, Streamlit, Plotly, pandas, statsmodels, and OR-Tools.
+The app keeps the two UI areas while `app/local_services.py` binds them to the local backend. `app/services.py` and the reference fixtures remain for isolated UI previews and tests.

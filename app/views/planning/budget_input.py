@@ -5,7 +5,7 @@ from ._display import crore
 
 
 def show_budget(data, scenario):
-    budget = dict(data["budget"])
+    budget = dict(data["custom_budget"] if scenario == "custom" else data["budget"])
     if scenario == "reduced":
         budget["Total"] = 95
     flexible = data[scenario]["result"]["flexible"]
@@ -15,9 +15,11 @@ def show_budget(data, scenario):
     columns[2].metric("Available for projects", crore(flexible))
     st.table([{"Budget item": label, "Crore BDT": amount} for label, amount in budget.items()])
     st.subheader("Education level rules")
+    rules = data[scenario]
     st.table([
-        {"Level": level.title(), "Minimum (cr)": floor, "Maximum (cr)": str(data["caps"].get(level, "—"))}
-        for level, floor in data["floors"].items()
+        {"Level": level.title(), "Minimum (cr)": floor,
+         "Maximum (cr)": str(rules.get("caps", data["caps"]).get(level, "—"))}
+        for level, floor in rules.get("floors", data["floors"]).items()
     ])
 
 
@@ -26,9 +28,9 @@ def show_budget(data, scenario):
     st.table([{"Fund": fund["name"], "Available": crore(flexible), "Scope": fund["restriction"]}])
 
 
-def show_budget_sandbox(defaults):
+def show_budget_sandbox(defaults, services, context):
     st.subheader("Draft budget")
-    st.caption("Explore budget arithmetic independently of the reference portfolio.")
+    st.caption("Salary stays protected. Solve a draft to update the current portfolio.")
     inputs = {}
     for column, label in zip(st.columns(2), ("Total", "Other protected costs")):
         inputs[label] = column.number_input(
@@ -70,12 +72,25 @@ def show_budget_sandbox(defaults):
         color=alt.Color("Kind:N", title=None),
         tooltip=["Step:N", "From:Q", "To:Q"],
     ), width="stretch")
-    if st.button("Review mock budget", disabled=available < 0):
-        st.success(f"Draft passes the protected-cost check. Available funds: {available / 100:,.2f} crore BDT.")
+    if st.button("Solve budget draft", disabled=available < 0):
+        data = services.planning_fixture()
+        current = data[context["planning_preview_scenario"]]
+        services.solve_scenario(
+            total_crore=inputs["Total"], seats=current["safe_seats"],
+            replacement=context["planning_preview_scenario"] == "replacement",
+            primary_floor=data["floors"]["primary"],
+            protected_crore=inputs["Other protected costs"],
+            commitments_crore=inputs["Commitments"], reserve_crore=inputs["Reserve"],
+        )
+        st.rerun()
 
 
 def render(services, context):
     data = services.planning_fixture()
-    show_budget_sandbox(data["budget"])
+    scenario = context["planning_preview_scenario"]
+    defaults = dict(data["custom_budget"] if scenario == "custom" else data["budget"])
+    if scenario == "reduced":
+        defaults["Total"] = 95
+    show_budget_sandbox(defaults, services, context)
     with st.expander("Loaded reference budget and rules"):
         show_budget(data, context["planning_preview_scenario"])
