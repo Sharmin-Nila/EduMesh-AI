@@ -1,0 +1,1267 @@
+{
+  "source": "V4 Complete Build Guide, \u00a724.4\u201324.6 (simulated)",
+  "budget": {
+    "Total": 100,
+    "Salary": 55,
+    "Other protected costs": 10,
+    "Commitments": 0,
+    "Reserve": 5
+  },
+  "floors": {
+    "primary": 3,
+    "secondary": 4,
+    "college": 2,
+    "tvet": 2,
+    "higher": 4
+  },
+  "caps": {
+    "higher": 8
+  },
+  "baseline": {
+    "data_mode": "MOCK",
+    "safe_seats": 700,
+    "demand": 1000,
+    "projects": [
+      {
+        "id": "A01",
+        "level": "primary",
+        "category": "safety",
+        "cost": 30000000,
+        "need": 10,
+        "components": [
+          10,
+          6,
+          5,
+          5,
+          4
+        ],
+        "points": 30,
+        "eligible": true,
+        "reason": "inspected safety defect",
+        "name": "Safety repair"
+      },
+      {
+        "id": "A02",
+        "level": "primary",
+        "category": "construction",
+        "cost": 40000000,
+        "need": 10,
+        "components": [
+          10,
+          6,
+          1,
+          4,
+          3
+        ],
+        "points": 24,
+        "eligible": true,
+        "reason": "verified rural seat gap; feasible alternatives checked",
+        "name": "Rural expansion"
+      },
+      {
+        "id": "A03",
+        "level": "primary",
+        "category": "teacher_support",
+        "cost": 30000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "foundational proficiency gap",
+        "name": "Primary teacher support"
+      },
+      {
+        "id": "A04",
+        "level": "secondary",
+        "category": "repair",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 27,
+        "eligible": true,
+        "reason": "inspected repairable lab",
+        "name": "Secondary lab repair"
+      },
+      {
+        "id": "A05",
+        "level": "secondary",
+        "category": "practical",
+        "cost": 40000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "practical delivery below 80%",
+        "name": "Secondary practical learning"
+      },
+      {
+        "id": "A06",
+        "level": "secondary",
+        "category": "retention",
+        "cost": 30000000,
+        "need": 3,
+        "components": [
+          3,
+          6,
+          3,
+          4,
+          3
+        ],
+        "points": 19,
+        "eligible": true,
+        "reason": "cohort retention below local target",
+        "name": "Secondary retention"
+      },
+      {
+        "id": "A07",
+        "level": "college",
+        "category": "shared_lab",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "verified unmet lab access",
+        "name": "College shared lab"
+      },
+      {
+        "id": "A08",
+        "level": "college",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "practical delivery gap",
+        "name": "College practical learning"
+      },
+      {
+        "id": "A09",
+        "level": "higher",
+        "category": "research",
+        "cost": 40000000,
+        "need": 4,
+        "components": [
+          4,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "reviewed research opportunity and local funding target",
+        "name": "Research grants"
+      },
+      {
+        "id": "A10",
+        "level": "higher",
+        "category": "industry",
+        "cost": 20000000,
+        "need": 7,
+        "components": [
+          7,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 23,
+        "eligible": true,
+        "reason": "verified partner and joint-project gap",
+        "name": "Industry pilot"
+      },
+      {
+        "id": "A11",
+        "level": "secondary",
+        "category": "sdg12",
+        "cost": 9800000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "teacher-reviewed sustainability pack and compatible surplus",
+        "name": "Reusable sustainability readers"
+      },
+      {
+        "id": "A12",
+        "level": "primary",
+        "category": "construction",
+        "cost": 80000000,
+        "need": 0,
+        "components": [
+          0,
+          5,
+          1,
+          4,
+          3
+        ],
+        "points": 13,
+        "eligible": false,
+        "reason": "verified urban seat gap; feasible alternatives checked",
+        "name": "Urban expansion"
+      },
+      {
+        "id": "A13",
+        "level": "tvet",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 21,
+        "eligible": true,
+        "reason": "TVET practical delivery gap",
+        "name": "TVET practical learning"
+      },
+      {
+        "id": "A14",
+        "level": "secondary",
+        "category": "replacement",
+        "cost": 60000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          0,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "alternative verified lab restoration; conflicts with repair",
+        "name": "Secondary lab replacement"
+      }
+    ],
+    "result": {
+      "status": "OPTIMAL",
+      "salary": 550000000,
+      "flexible": 300000000,
+      "points": 261,
+      "selected": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A13"
+      ],
+      "by_level": {
+        "primary": 100000000,
+        "secondary": 69800000,
+        "college": 40000000,
+        "tvet": 20000000,
+        "higher": 60000000
+      },
+      "spent": 289800000,
+      "unallocated": 10200000
+    }
+  },
+  "capacity": {
+    "data_mode": "MOCK",
+    "safe_seats": 1050,
+    "demand": 1000,
+    "projects": [
+      {
+        "id": "A01",
+        "level": "primary",
+        "category": "safety",
+        "cost": 30000000,
+        "need": 10,
+        "components": [
+          10,
+          6,
+          5,
+          5,
+          4
+        ],
+        "points": 30,
+        "eligible": true,
+        "reason": "inspected safety defect",
+        "name": "Safety repair"
+      },
+      {
+        "id": "A02",
+        "level": "primary",
+        "category": "construction",
+        "cost": 40000000,
+        "need": 0,
+        "components": [
+          0,
+          6,
+          1,
+          4,
+          3
+        ],
+        "points": 14,
+        "eligible": false,
+        "reason": "verified rural seat gap; feasible alternatives checked",
+        "name": "Rural expansion"
+      },
+      {
+        "id": "A03",
+        "level": "primary",
+        "category": "teacher_support",
+        "cost": 30000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "foundational proficiency gap",
+        "name": "Primary teacher support"
+      },
+      {
+        "id": "A04",
+        "level": "secondary",
+        "category": "repair",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 27,
+        "eligible": true,
+        "reason": "inspected repairable lab",
+        "name": "Secondary lab repair"
+      },
+      {
+        "id": "A05",
+        "level": "secondary",
+        "category": "practical",
+        "cost": 40000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "practical delivery below 80%",
+        "name": "Secondary practical learning"
+      },
+      {
+        "id": "A06",
+        "level": "secondary",
+        "category": "retention",
+        "cost": 30000000,
+        "need": 3,
+        "components": [
+          3,
+          6,
+          3,
+          4,
+          3
+        ],
+        "points": 19,
+        "eligible": true,
+        "reason": "cohort retention below local target",
+        "name": "Secondary retention"
+      },
+      {
+        "id": "A07",
+        "level": "college",
+        "category": "shared_lab",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "verified unmet lab access",
+        "name": "College shared lab"
+      },
+      {
+        "id": "A08",
+        "level": "college",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "practical delivery gap",
+        "name": "College practical learning"
+      },
+      {
+        "id": "A09",
+        "level": "higher",
+        "category": "research",
+        "cost": 40000000,
+        "need": 4,
+        "components": [
+          4,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "reviewed research opportunity and local funding target",
+        "name": "Research grants"
+      },
+      {
+        "id": "A10",
+        "level": "higher",
+        "category": "industry",
+        "cost": 20000000,
+        "need": 7,
+        "components": [
+          7,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 23,
+        "eligible": true,
+        "reason": "verified partner and joint-project gap",
+        "name": "Industry pilot"
+      },
+      {
+        "id": "A11",
+        "level": "secondary",
+        "category": "sdg12",
+        "cost": 9800000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "teacher-reviewed sustainability pack and compatible surplus",
+        "name": "Reusable sustainability readers"
+      },
+      {
+        "id": "A12",
+        "level": "primary",
+        "category": "construction",
+        "cost": 80000000,
+        "need": 0,
+        "components": [
+          0,
+          5,
+          1,
+          4,
+          3
+        ],
+        "points": 13,
+        "eligible": false,
+        "reason": "verified urban seat gap; feasible alternatives checked",
+        "name": "Urban expansion"
+      },
+      {
+        "id": "A13",
+        "level": "tvet",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 21,
+        "eligible": true,
+        "reason": "TVET practical delivery gap",
+        "name": "TVET practical learning"
+      },
+      {
+        "id": "A14",
+        "level": "secondary",
+        "category": "replacement",
+        "cost": 60000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          0,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "alternative verified lab restoration; conflicts with repair",
+        "name": "Secondary lab replacement"
+      }
+    ],
+    "result": {
+      "status": "OPTIMAL",
+      "salary": 550000000,
+      "flexible": 300000000,
+      "points": 256,
+      "selected": [
+        "A01",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A13"
+      ],
+      "by_level": {
+        "primary": 60000000,
+        "secondary": 99800000,
+        "college": 40000000,
+        "tvet": 20000000,
+        "higher": 60000000
+      },
+      "spent": 279800000,
+      "unallocated": 20200000
+    }
+  },
+  "replacement": {
+    "data_mode": "MOCK",
+    "safe_seats": 700,
+    "demand": 1000,
+    "projects": [
+      {
+        "id": "A01",
+        "level": "primary",
+        "category": "safety",
+        "cost": 30000000,
+        "need": 10,
+        "components": [
+          10,
+          6,
+          5,
+          5,
+          4
+        ],
+        "points": 30,
+        "eligible": true,
+        "reason": "inspected safety defect",
+        "name": "Safety repair"
+      },
+      {
+        "id": "A02",
+        "level": "primary",
+        "category": "construction",
+        "cost": 40000000,
+        "need": 10,
+        "components": [
+          10,
+          6,
+          1,
+          4,
+          3
+        ],
+        "points": 24,
+        "eligible": true,
+        "reason": "verified rural seat gap; feasible alternatives checked",
+        "name": "Rural expansion"
+      },
+      {
+        "id": "A03",
+        "level": "primary",
+        "category": "teacher_support",
+        "cost": 30000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "foundational proficiency gap",
+        "name": "Primary teacher support"
+      },
+      {
+        "id": "A04",
+        "level": "secondary",
+        "category": "repair",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 27,
+        "eligible": true,
+        "reason": "inspected repairable lab",
+        "name": "Secondary lab repair"
+      },
+      {
+        "id": "A05",
+        "level": "secondary",
+        "category": "practical",
+        "cost": 40000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "practical delivery below 80%",
+        "name": "Secondary practical learning"
+      },
+      {
+        "id": "A06",
+        "level": "secondary",
+        "category": "retention",
+        "cost": 30000000,
+        "need": 3,
+        "components": [
+          3,
+          6,
+          3,
+          4,
+          3
+        ],
+        "points": 19,
+        "eligible": true,
+        "reason": "cohort retention below local target",
+        "name": "Secondary retention"
+      },
+      {
+        "id": "A07",
+        "level": "college",
+        "category": "shared_lab",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "verified unmet lab access",
+        "name": "College shared lab"
+      },
+      {
+        "id": "A08",
+        "level": "college",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "practical delivery gap",
+        "name": "College practical learning"
+      },
+      {
+        "id": "A09",
+        "level": "higher",
+        "category": "research",
+        "cost": 40000000,
+        "need": 4,
+        "components": [
+          4,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "reviewed research opportunity and local funding target",
+        "name": "Research grants"
+      },
+      {
+        "id": "A10",
+        "level": "higher",
+        "category": "industry",
+        "cost": 20000000,
+        "need": 7,
+        "components": [
+          7,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 23,
+        "eligible": true,
+        "reason": "verified partner and joint-project gap",
+        "name": "Industry pilot"
+      },
+      {
+        "id": "A11",
+        "level": "secondary",
+        "category": "sdg12",
+        "cost": 9800000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "teacher-reviewed sustainability pack and compatible surplus",
+        "name": "Reusable sustainability readers"
+      },
+      {
+        "id": "A12",
+        "level": "primary",
+        "category": "construction",
+        "cost": 80000000,
+        "need": 0,
+        "components": [
+          0,
+          5,
+          1,
+          4,
+          3
+        ],
+        "points": 13,
+        "eligible": false,
+        "reason": "verified urban seat gap; feasible alternatives checked",
+        "name": "Urban expansion"
+      },
+      {
+        "id": "A13",
+        "level": "tvet",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 21,
+        "eligible": true,
+        "reason": "TVET practical delivery gap",
+        "name": "TVET practical learning"
+      },
+      {
+        "id": "A14",
+        "level": "secondary",
+        "category": "replacement",
+        "cost": 60000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          0,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "alternative verified lab restoration; conflicts with repair",
+        "name": "Secondary lab replacement"
+      }
+    ],
+    "result": {
+      "status": "OPTIMAL",
+      "salary": 550000000,
+      "flexible": 300000000,
+      "points": 234,
+      "selected": [
+        "A01",
+        "A02",
+        "A03",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A13",
+        "A14"
+      ],
+      "by_level": {
+        "primary": 100000000,
+        "secondary": 69800000,
+        "college": 40000000,
+        "tvet": 20000000,
+        "higher": 60000000
+      },
+      "spent": 289800000,
+      "unallocated": 10200000
+    }
+  },
+  "reduced": {
+    "data_mode": "MOCK",
+    "safe_seats": 700,
+    "demand": 1000,
+    "projects": [
+      {
+        "id": "A01",
+        "level": "primary",
+        "category": "safety",
+        "cost": 30000000,
+        "need": 10,
+        "components": [
+          10,
+          6,
+          5,
+          5,
+          4
+        ],
+        "points": 30,
+        "eligible": true,
+        "reason": "inspected safety defect",
+        "name": "Safety repair"
+      },
+      {
+        "id": "A02",
+        "level": "primary",
+        "category": "construction",
+        "cost": 40000000,
+        "need": 10,
+        "components": [
+          10,
+          6,
+          1,
+          4,
+          3
+        ],
+        "points": 24,
+        "eligible": true,
+        "reason": "verified rural seat gap; feasible alternatives checked",
+        "name": "Rural expansion"
+      },
+      {
+        "id": "A03",
+        "level": "primary",
+        "category": "teacher_support",
+        "cost": 30000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "foundational proficiency gap",
+        "name": "Primary teacher support"
+      },
+      {
+        "id": "A04",
+        "level": "secondary",
+        "category": "repair",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 27,
+        "eligible": true,
+        "reason": "inspected repairable lab",
+        "name": "Secondary lab repair"
+      },
+      {
+        "id": "A05",
+        "level": "secondary",
+        "category": "practical",
+        "cost": 40000000,
+        "need": 5,
+        "components": [
+          5,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "practical delivery below 80%",
+        "name": "Secondary practical learning"
+      },
+      {
+        "id": "A06",
+        "level": "secondary",
+        "category": "retention",
+        "cost": 30000000,
+        "need": 3,
+        "components": [
+          3,
+          6,
+          3,
+          4,
+          3
+        ],
+        "points": 19,
+        "eligible": true,
+        "reason": "cohort retention below local target",
+        "name": "Secondary retention"
+      },
+      {
+        "id": "A07",
+        "level": "college",
+        "category": "shared_lab",
+        "cost": 20000000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "verified unmet lab access",
+        "name": "College shared lab"
+      },
+      {
+        "id": "A08",
+        "level": "college",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "practical delivery gap",
+        "name": "College practical learning"
+      },
+      {
+        "id": "A09",
+        "level": "higher",
+        "category": "research",
+        "cost": 40000000,
+        "need": 4,
+        "components": [
+          4,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 20,
+        "eligible": true,
+        "reason": "reviewed research opportunity and local funding target",
+        "name": "Research grants"
+      },
+      {
+        "id": "A10",
+        "level": "higher",
+        "category": "industry",
+        "cost": 20000000,
+        "need": 7,
+        "components": [
+          7,
+          3,
+          4,
+          5,
+          4
+        ],
+        "points": 23,
+        "eligible": true,
+        "reason": "verified partner and joint-project gap",
+        "name": "Industry pilot"
+      },
+      {
+        "id": "A11",
+        "level": "secondary",
+        "category": "sdg12",
+        "cost": 9800000,
+        "need": 10,
+        "components": [
+          10,
+          4,
+          5,
+          4,
+          3
+        ],
+        "points": 26,
+        "eligible": true,
+        "reason": "teacher-reviewed sustainability pack and compatible surplus",
+        "name": "Reusable sustainability readers"
+      },
+      {
+        "id": "A12",
+        "level": "primary",
+        "category": "construction",
+        "cost": 80000000,
+        "need": 0,
+        "components": [
+          0,
+          5,
+          1,
+          4,
+          3
+        ],
+        "points": 13,
+        "eligible": false,
+        "reason": "verified urban seat gap; feasible alternatives checked",
+        "name": "Urban expansion"
+      },
+      {
+        "id": "A13",
+        "level": "tvet",
+        "category": "practical",
+        "cost": 20000000,
+        "need": 4,
+        "components": [
+          4,
+          5,
+          5,
+          4,
+          3
+        ],
+        "points": 21,
+        "eligible": true,
+        "reason": "TVET practical delivery gap",
+        "name": "TVET practical learning"
+      },
+      {
+        "id": "A14",
+        "level": "secondary",
+        "category": "replacement",
+        "cost": 60000000,
+        "need": 10,
+        "components": [
+          10,
+          5,
+          0,
+          4,
+          3
+        ],
+        "points": 22,
+        "eligible": true,
+        "reason": "alternative verified lab restoration; conflicts with repair",
+        "name": "Secondary lab replacement"
+      }
+    ],
+    "result": {
+      "status": "OPTIMAL",
+      "salary": 550000000,
+      "flexible": 250000000,
+      "points": 237,
+      "selected": [
+        "A01",
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A13"
+      ],
+      "by_level": {
+        "primary": 60000000,
+        "secondary": 69800000,
+        "college": 40000000,
+        "tvet": 20000000,
+        "higher": 60000000
+      },
+      "spent": 249800000,
+      "unallocated": 200000
+    }
+  },
+  "reuse": {
+    "required": 400,
+    "source": "Surplus-holding institution (simulated)",
+    "recipient": "Secondary sustainability programme (simulated)",
+    "condition": "Usable",
+    "compatibility": "Same edition and quality",
+    "surplus": 250,
+    "transferred": 250,
+    "purchased": 150,
+    "reuse_bdt": 200000,
+    "new_bdt": 400000
+  },
+  "project_rules": {
+    "A01": {
+      "requirement": "Mandatory safety repair"
+    },
+    "A04": {
+      "conflicts": [
+        "A14"
+      ]
+    },
+    "A05": {
+      "requires_any": [
+        "A04",
+        "A14"
+      ]
+    },
+    "A08": {
+      "requires_all": [
+        "A07"
+      ]
+    },
+    "A10": {
+      "requires_all": [
+        "A09"
+      ]
+    },
+    "A14": {
+      "conflicts": [
+        "A04"
+      ]
+    }
+  },
+  "portfolio_examples": {
+    "Valid empty portfolio": {
+      "status": "OPTIMAL",
+      "selected": [],
+      "spent": 0,
+      "unallocated": 10000000,
+      "points": 0,
+      "by_level": {}
+    },
+    "Infeasible solve": {
+      "status": "INFEASIBLE",
+      "selected": null,
+      "message": "No portfolio satisfies the funding and project constraints."
+    },
+    "Solver failure": {
+      "status": "ERROR",
+      "selected": null,
+      "message": "The solver could not complete this request."
+    },
+    "Verification failure": {
+      "status": "OPTIMAL",
+      "salary": 550000000,
+      "flexible": 300000000,
+      "points": 261,
+      "selected": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A13"
+      ],
+      "by_level": {
+        "primary": 100000000,
+        "secondary": 69800000,
+        "college": 40000000,
+        "tvet": 20000000,
+        "higher": 60000000
+      },
+      "spent": 289800000,
+      "unallocated": 10200000,
+      "verification": {
+        "status": "FAILED",
+        "issues": [
+          "The reported total does not reconcile with the project costs."
+        ]
+      }
+    }
+  },
+  "funding_envelope": {
+    "name": "Flexible education fund",
+    "restriction": "Unrestricted within the simulated planning scope"
+  }
+}
