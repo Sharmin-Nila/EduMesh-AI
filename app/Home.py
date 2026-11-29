@@ -1,4 +1,4 @@
-"""EduMesh's five-workspace local decision-support application.
+"""EduMesh's guided Streamlit application.
 
 Run from the repository root with: python -m streamlit run app/Home.py
 Historical signals and fictional planning cases are computed locally.
@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 import streamlit as st
 
 from app.demo.registry import CASES
+from app.guided import PAGES
 from app.local_services import LocalServices
 from app.views.intelligence import (
     budget_history, diagnosis, efficiency, overview, registry, research_skills,
@@ -23,43 +24,21 @@ from app.views.planning import (
 )
 
 
-WORKSPACES = {
-    "Overview": (
-        "Explore historical education signals and their data coverage.",
-        {"Global education": overview},
-    ),
-    "Diagnosis": (
-        "Compare countries and inspect local learning, capacity, and research needs.",
-        {
-            "Country comparison": diagnosis,
-            "Institution efficiency": efficiency,
-            "Research and skills": research_skills,
-        },
-    ),
-    "Budget & registry": (
-        "Review protected spending, enter institution records, and inspect budget evidence.",
-        {
-            "Budget draft": budget_input,
-            "Institution registry": registry,
-            "Budget history": budget_history,
-        },
-    ),
-    "Optimize & circular": (
-        "Examine candidate projects, resource reuse, portfolio results, and scenarios.",
-        {
-            "Project catalogue": projects,
-            "Resource reuse": resources,
-            "Portfolio": optimize,
-            "Scenario lab": scenarios,
-        },
-    ),
-    "Evidence & approval": (
-        "Trace a decision, export the simulated plan and record human review.",
-        {
-            "Decision explanations": explanations,
-            "Review and impact": approval_impact,
-        },
-    ),
+NAVIGATION = ("Start here", "Plan inputs", "Budget distribution", "Explain choices", "Data & methods")
+DETAILS = {
+    "Global education trends": overview,
+    "Country comparison and model checks": diagnosis,
+    "Institution registry": registry,
+    "Local efficiency and metric definitions": efficiency,
+    "Research and skills": research_skills,
+    "Budget history coverage": budget_history,
+    "Project catalogue": projects,
+    "Resource reuse": resources,
+    "Portfolio details": optimize,
+    "Scenario comparison": scenarios,
+    "Decision evidence": explanations,
+    "Review and impact tracking": approval_impact,
+    "Budget arithmetic": budget_input,
 }
 
 DEFAULT_CONTEXT = {
@@ -91,77 +70,57 @@ def _load_registry_case(case_name, context):
 
 
 def _sidebar(context):
+    destination = context.pop("navigate_to", None)
+    if destination in NAVIGATION:
+        st.session_state["edumesh_page"] = destination
     st.sidebar.markdown("## EduMesh AI")
     st.sidebar.caption("Education investment decision support")
-    st.sidebar.warning("LOCAL BACKEND · Planning inputs are fictional")
-    workspace = st.sidebar.radio("Workspace", list(WORKSPACES), key="edumesh_workspace")
-    description, views = WORKSPACES[workspace]
-    view_name = st.sidebar.radio(
-        "View", list(views), key=f"edumesh_view_{workspace.replace(' ', '_')}",
-    )
+    page = st.sidebar.radio("Follow the decision", NAVIGATION, key="edumesh_page")
     st.sidebar.divider()
-    if view_name == "Institution registry":
-        case_name = st.sidebar.selectbox("Demo registry case", list(CASES))
-        st.sidebar.button(
-            "Load case into editor",
-            on_click=_load_registry_case,
-            args=(case_name, context),
-        )
-    st.sidebar.caption(f"Registry snapshot: {context['snapshot_id'] or 'not validated'}")
-    if context["registry_draft_changed"]:
-        st.sidebar.warning(
-            "Registry draft changed. The snapshot shown above is the previous "
-            "validated case until this draft is validated."
-        )
-    if workspace in ("Optimize & circular", "Evidence & approval"):
-        st.sidebar.caption(
-            "Planning uses the fictional V4 reference scope. Its payroll and institution "
-            "scope differ from the sample registry; validate the full scope for a live plan."
-        )
-    return workspace, description, view_name, views[view_name]
+    if page == "Data & methods":
+        detail = st.sidebar.selectbox("Inspect detail", list(DETAILS), key="edumesh_detail")
+        if detail == "Institution registry":
+            case_name = st.sidebar.selectbox("Example registry", list(CASES))
+            st.sidebar.button("Load example records", on_click=_load_registry_case,
+                              args=(case_name, context))
+        st.sidebar.caption(f"Registry snapshot: {context['snapshot_id'] or 'not validated'}")
+        if context["registry_draft_changed"]:
+            st.sidebar.warning("Registry edits need validation to create a new snapshot.")
+        return page, detail
+    scenario = context.get("planning_preview_scenario", "baseline")
+    st.sidebar.caption("Current plan: reference example" if scenario == "baseline"
+                       else "Current plan: recalculated scenario")
+    st.sidebar.warning("Fictional planning inputs · no spending approval")
+    return page, None
 
 
 def main():
     st.set_page_config(
-        page_title="EduMesh AI · Education investment planning",
+        page_title="EduMesh AI · Explainable education planning",
         page_icon="📚",
         layout="wide",
         initial_sidebar_state="expanded",
     )
     context = _context()
     services = LocalServices(context)
-    workspace, description, view_name, view = _sidebar(context)
+    page, detail = _sidebar(context)
 
     st.caption("HACKHIVE · TEAM 10 ALYTICS · EDUCATION TRACK")
     st.title("EduMesh AI")
     st.markdown("**Invest smarter. Learn better. Use resources responsibly.**")
-    st.info(
-        "LOCAL BACKEND — Historical models and the CP-SAT portfolio run from supplied "
-        "data and the fictional V4 reference case. No simulated allocation authorizes expenditure."
-    )
-    st.caption(f"{workspace} / {view_name} · {description}")
-
-    if workspace == "Overview":
-        with st.container(border=True):
-            st.markdown("**The decision path**")
-            st.write(
-                "Diagnose the evidence → verify local needs → protect obligations → "
-                "compare investments and reuse → explain a draft for human review."
-            )
-    elif workspace in ("Optimize & circular", "Evidence & approval"):
-        if context["planning_preview_pending"]:
-            st.warning("A different reference scenario is selected. Load it in Scenario lab.")
+    if page == "Data & methods":
         st.caption(
-            "Planning uses a separate fictional reference scope. Scenario changes trigger "
-            "a new solve; the sample registry is not a complete budget scope."
+            "Historical extracts, registry checks and detailed calculations. The planning "
+            "example uses fictional inputs and a separate budget scope."
         )
-
-    view.render(services, context)
+        DETAILS[detail].render(services, context)
+    else:
+        PAGES[page](services, context)
 
     st.divider()
     st.caption(
-        "EduMesh supports review of education investments. Country signals are not "
-        "institution-level proof; no simulated result authorizes expenditure."
+        "Historical country patterns are context, not proof of a local need. "
+        "Policy points are not predicted learning gains."
     )
 
 

@@ -32,7 +32,7 @@ The project links **SDG 4** (quality education) with **SDG 12** (responsible con
 
 ## Current repository status
 
-The five-workspace Streamlit app uses a local backend. The four challenge CSVs are normalized with missing values preserved; historical learning and forecast models are backtested. Registry validation accepts edited records and computes the metrics supported by them. Planning inputs and project evidence come from the **fictional V4 reference case**; scenario and budget changes run a fresh solve. The sample registry is a partial illustration and its payroll does not reconcile to that portfolio, so it cannot serve as a live planning scope. Budget-to-learning, infrastructure-return, research-productivity and peer DEA models remain unavailable until comparable verified data exist. A human review log does not grant financial approval.
+The Streamlit app follows four steps: **Start here → Plan inputs → Budget distribution → Explain choices**. Detailed evidence and the institution registry are under **Data & methods**. The four challenge CSVs are normalized with missing values preserved; historical learning and forecast models are backtested. Planning inputs and project evidence come from the **fictional V4 reference case**; changing budget amounts, needs, funding rules or optional project costs runs a fresh solve. The sample registry is a partial illustration and its payroll does not reconcile to that portfolio, so it cannot serve as a live planning scope. Budget-to-learning, infrastructure-return, research-productivity and peer DEA models remain unavailable until comparable verified data exist. A human review log does not grant financial approval.
 
 ### Run the app
 
@@ -44,7 +44,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app/Home.py
 ```
 
-Open the local URL printed by Streamlit. In **Budget & registry → Institution registry**, load or edit a case and select **Validate and create snapshot**. In **Optimize & circular → Scenario lab**, change inputs and select **Solve scenario**. The local review log is stored under ignored `data/local_private/`.
+Open the local URL printed by Streamlit. Follow the four guided screens to calculate a plan and see the **entire budget**: protected salary, other protected costs, commitments, reserve, selected projects and the unallocated balance. The distribution table and chart always reconcile to the entered total. For registry checks, use **Data & methods → Institution registry**. The local review log is stored under ignored `data/local_private/`.
+
+### Suggested two-minute demonstration
+
+1. On **Start here**, state the problem: national patterns are context, while local capacity and learning needs drive project eligibility.
+2. On **Budget distribution**, show the reference 100 crore: 55 salary + 10 other protected + 0 commitments + 5 reserve + 28.98 selected projects + 1.02 unallocated.
+3. On **Plan inputs**, raise rural safe seats from 700 to 1,050 and calculate again. Rural expansion is no longer eligible; the solver allocates 27.98 crore and leaves 2.02 crore unallocated.
+4. On **Explain choices**, inspect a project and its re-solved alternative. Policy points describe the stated rubric, not predicted learning gains.
 
 The backend also runs without Streamlit:
 

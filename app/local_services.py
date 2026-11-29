@@ -190,7 +190,8 @@ class LocalServices:
         return data
 
     def solve_scenario(self, *, total_crore, seats, replacement, primary_floor,
-                       protected_crore=10, commitments_crore=0, reserve_crore=5):
+                       protected_crore=10, commitments_crore=0, reserve_crore=5,
+                       salary_crore=None):
         base = run_scenario()["inputs"]
         base["rural_seats"] = int(seats)
         floors = {**_planning()["floors"], "primary": primary_floor}
@@ -198,7 +199,23 @@ class LocalServices:
                            floors=floors, force=("A14",) if replacement else (),
                            protected_crore=protected_crore,
                            commitments_crore=commitments_crore,
-                           reserve_crore=reserve_crore)
+                           reserve_crore=reserve_crore, salary_crore=salary_crore)
+        self.context["custom_scenario"] = run
+        self.context["planning_preview_scenario"] = "custom"
+        self.context["planning_preview_pending"] = False
+        return run
+
+    def solve_plan(self, *, local_inputs, total_crore, salary_crore,
+                   protected_crore, commitments_crore, reserve_crore,
+                   floors, caps, force_replacement=False, project_overrides=None):
+        run = run_scenario(
+            local_inputs=local_inputs, total_crore=total_crore,
+            salary_crore=salary_crore, protected_crore=protected_crore,
+            commitments_crore=commitments_crore, reserve_crore=reserve_crore,
+            floors=floors, caps=caps,
+            force=("A14",) if force_replacement else (),
+            project_overrides=project_overrides,
+        )
         self.context["custom_scenario"] = run
         self.context["planning_preview_scenario"] = "custom"
         self.context["planning_preview_pending"] = False
@@ -214,6 +231,10 @@ class LocalServices:
             "reduced": {"total_crore": 95},
         }
         return run_scenario(**options[scenario])
+
+    def current_plan(self, scenario="baseline"):
+        """Return the exact active input and solve for guided presentation."""
+        return self._run_for(scenario)
 
     def explain_project(self, scenario, project_id):
         run = self._run_for(scenario)

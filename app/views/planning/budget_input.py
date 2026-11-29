@@ -81,6 +81,7 @@ def show_budget_sandbox(defaults, services, context):
             primary_floor=data["floors"]["primary"],
             protected_crore=inputs["Other protected costs"],
             commitments_crore=inputs["Commitments"], reserve_crore=inputs["Reserve"],
+            salary_crore=defaults["Salary"],
         )
         st.rerun()
 

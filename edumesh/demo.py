@@ -130,7 +130,7 @@ def candidate_set(inputs):
 
 def demo_problem(inputs=None, *, total_crore=100, floors=None, caps=None,
                  project_overrides=None, protected_crore=10, commitments_crore=0,
-                 reserve_crore=5):
+                 reserve_crore=5, salary_crore=None):
     data = deepcopy(BASE if inputs is None else inputs)
     rows, bundle = candidate_set(data)
     for row in rows:
@@ -142,7 +142,8 @@ def demo_problem(inputs=None, *, total_crore=100, floors=None, caps=None,
                 row["points"] = override["points"]
     budget = {
         "total": _cost(total_crore, allow_zero=True),
-        "salary": sum(PAYROLL_CRORE.values()) * CRORE,
+        "salary": (sum(PAYROLL_CRORE.values()) * CRORE if salary_crore is None
+                   else _cost(salary_crore, allow_zero=True)),
         "protected": _cost(protected_crore, allow_zero=True),
         "commitments": _cost(commitments_crore, allow_zero=True),
         "reserve": _cost(reserve_crore, allow_zero=True),

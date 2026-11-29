@@ -8,7 +8,7 @@ from edumesh.optimizer import solve_portfolio
 
 def run_scenario(*, local_inputs=None, total_crore=100, floors=None, caps=None,
                  force=(), exclude=(), project_overrides=None, protected_crore=10,
-                 commitments_crore=0, reserve_crore=5):
+                 commitments_crore=0, reserve_crore=5, salary_crore=None):
     inputs = deepcopy(BASE if local_inputs is None else local_inputs)
     if set(inputs) != set(BASE):
         raise ValueError("A complete local input snapshot is required")
@@ -18,7 +18,7 @@ def run_scenario(*, local_inputs=None, total_crore=100, floors=None, caps=None,
         caps=deepcopy(CAPS_CRORE if caps is None else caps),
         project_overrides=deepcopy(project_overrides),
         protected_crore=protected_crore, commitments_crore=commitments_crore,
-        reserve_crore=reserve_crore,
+        reserve_crore=reserve_crore, salary_crore=salary_crore,
     )
     result = solve_portfolio(problem, force=force, exclude=exclude)
     return {"problem": problem, "resource_bundle": bundle, "result": result,
