@@ -34,7 +34,7 @@ def _next_id(records):
     return f"USER-{number:03d}"
 
 
-def _add_form(records):
+def _add_form(records, draft):
     st.subheader("Add an institution")
     role_label = st.selectbox("What kind of institution is it?", list(ROLES),
                               key="manual_institution_role")
@@ -97,10 +97,11 @@ def _add_form(records):
         st.error("Total university expenditure must be positive and at least actual research spending.")
         return
     pid = _next_id(records)
+    fiscal_year = draft["fiscal_year"]
     records["institutions"].append({
         "institution_id": pid, "name": name.strip(), "country_code": "BGD",
         "district_code": district.strip(), "education_level": level,
-        "institution_type": kind, "fiscal_year": "2026-27",
+        "institution_type": kind, "fiscal_year": fiscal_year,
         "enrolment": str(enrolment), "capacity": str(capacity),
         "school_age_demand": "" if demand_unknown else str(demand),
         "teacher_fte": str(teachers), "locked_salary": _money(salary),
@@ -110,7 +111,7 @@ def _add_form(records):
     })
     if safety != "Not checked":
         records["facilities"].append({
-            "facility_id": f"{pid}-ROOM", "institution_id": pid, "period": "2026-27",
+            "facility_id": f"{pid}-ROOM", "institution_id": pid, "period": fiscal_year,
             "facility_type": "classroom",
             "safety_status": "unsafe" if safety == "Checked: unsafe" else "self_checked_safe",
             "functional": "false" if safety == "Checked: unsafe" else "true",
@@ -120,7 +121,7 @@ def _add_form(records):
         })
     if role == "secondary" and repair_lab:
         records["facilities"].append({
-            "facility_id": f"{pid}-LAB", "institution_id": pid, "period": "2026-27",
+            "facility_id": f"{pid}-LAB", "institution_id": pid, "period": fiscal_year,
             "facility_type": "teaching_lab", "safety_status": "self_checked_repairable",
             "functional": "true", "available_hours": str(available),
             "used_hours": str(used), "safe_seats": "0",
@@ -129,15 +130,15 @@ def _add_form(records):
         })
     if role == "secondary" and readers:
         records["assets"].append({
-            "asset_id": f"{pid}-READERS", "institution_id": pid, "period": "2026-27",
+            "asset_id": f"{pid}-READERS", "institution_id": pid, "period": fiscal_year,
             "asset_type": "reader", "quantity": str(readers),
             "transferable_quantity": str(readers), "safe": "true",
             "compatible": "true", "source_id": f"USER-ENTRY-{pid}",
         })
     if role == "higher" and research_known:
         records["research"].append({
-            "institution_id": pid, "country_code": "BGD", "year": "2026",
-            "fiscal_year": "2026-27", "research_budget": _money(research_actual),
+            "institution_id": pid, "country_code": "BGD", "year": fiscal_year[:4],
+            "fiscal_year": fiscal_year, "research_budget": _money(research_actual),
             "actual_research_spending": _money(research_actual),
             "total_expenditure": _money(research_total), "currency": "BDT",
             "researchers_fte": "0", "research_grants": "0",
@@ -168,8 +169,10 @@ def render(services, context, draft):
             pid = ids[remove]
             for table in records:
                 records[table] = [row for row in records[table] if row["institution_id"] != pid]
+            draft["custom_projects"] = [row for row in draft.get("custom_projects", [])
+                                         if row["institution_id"] != pid]
             st.rerun()
-    _add_form(records)
+    _add_form(records, draft)
     st.divider()
     salary = sum(int(row["locked_salary"]) for row in records["institutions"]) / CRORE
     st.metric("Salary protected from your institutions", f"{salary:,.2f} cr")

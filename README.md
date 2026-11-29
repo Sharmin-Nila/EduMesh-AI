@@ -1,44 +1,59 @@
 # EduMesh AI
 
-**Explainable education investment and budget planning**
+### Make every education budget decision explainable.
 
-HackHive — Team 10 Alytics · Education Track · SDG 4 and SDG 12
+**EduMesh AI** helps education planners turn a limited budget and local institution records into a clear, salary-protected investment plan. It shows **what to fund, what to defer, why the choice was made, and how other feasible choices compare**.
 
-## Problem statement
+Built by **HackHive — Team 10 Alytics** for the Education Track. The project connects **SDG 4: Quality Education** with **SDG 12: Responsible Consumption and Production**.
 
-Education systems must improve access, learning, and equity with limited public funds. The constraint is different from place to place: one institution may lack safe classrooms, while another has usable space but too few trained teachers, functioning labs, or practical lessons. New purchases can also overlook equipment that could be repaired, shared, or reused.
+## The problem
 
-National indicators reveal important patterns, but they cannot show whether a particular school needs a building or whether a proposed project is the best use of its available budget. Funding decisions need to connect those broad signals to **verified local needs**, actual costs, existing resources, and protected obligations such as salaries.
+Education budgets are often discussed at a national level, while the actual constraints live inside schools, colleges, technical institutes and universities. One area may need safe places for learners; another may have space but lack practical teaching, usable equipment or research capacity. At the same time, salaries and existing commitments cannot simply be redirected to new projects.
 
-**Our central question:** How can an education planner direct the next available unit of funding to the most justified intervention, explain that choice, and show what needs remain unmet?
+A useful recommendation must answer more than “which project scores highest?” It must account for the **money already committed**, the **needs recorded at each institution**, the **resources that can be repaired or shared**, and the **evidence behind every proposed action**.
 
-## Solution
+## What EduMesh does
 
-EduMesh AI is a decision support project for education planners. The local application can:
+EduMesh is an interactive decision support app. An officer can:
 
-1. **Diagnose** historical access, gender and learning signals with source and year information. The learning-conversion benchmark and enrolment forecast are reproduced from the supplied challenge data.
-2. **Validate local records** and create a content-derived registry snapshot. Missing denominators and outcomes stay unknown.
-3. **Compare interventions**, including compatible resource reuse, repair or purchase at equal service. The fictional reference case includes exact resource costs once in project cost.
-4. **Solve a protected budget** with OR-Tools CP-SAT. Salary, other obligations, level floors and caps, prerequisites, conflicts, fund limits, safety requirements and stock are hard constraints. An independent verifier checks each returned allocation.
-5. **Explain a portfolio** through re-solved project alternatives and record a human review against an exact input hash.
+1. **Understand the context** through dated, source-labelled global education indicators.
+2. **Enter one budget** with protected salary, other mandatory costs, commitments and reserve.
+3. **Select or add institutions** with demand, safe capacity, payroll and optional facility, asset or research records.
+4. **Review local needs and candidate costs**, and add their own investment ideas.
+5. **Generate a verified allocation** under the budget and funding rules.
+6. **Compare up to three distinct feasible alternatives**, inspect the reasons behind funded and deferred projects, and export a report for human review.
 
-The goal is to support accountable decisions, not to automatically approve or disburse public funds. Missing data will be shown as unknown; simulated examples will be labelled as simulated.
+The main innovation is the direct link from the **validated Institution Registry to the Budget Optimizer**. Institution payroll is protected automatically. Recorded demand and safe capacity affect eligibility. Facility, research and reusable-stock records affect which actions can be recommended and at what illustrative cost.
 
-## Why this matters
+## Try the guided example
 
-The same spending pattern cannot solve every education problem. Construction is essential where safe capacity is insufficient. Where capacity already exists, better use of facilities, teaching support, practical equipment, or targeted student support may address a more immediate constraint. Colleges, technical institutions, and universities also have distinct skills and research needs. EduMesh aims to make these differences visible before a budget is allocated.
+The fictional six-institution case runs without uploading a dataset:
 
-The project links **SDG 4** (quality education) with **SDG 12** (responsible consumption and production) by examining both educational outcomes and the use of materials, facilities, and procurement funds.
+| Budget line | Crore BDT |
+| --- | ---: |
+| Total budget | 100.00 |
+| Protected institution salary | 55.00 |
+| Other protected costs | 10.00 |
+| Existing commitments | 0.00 |
+| Reserve | 5.00 |
+| Funded projects | 28.98 |
+| Unallocated balance | 1.02 |
 
-## Current repository status
+Every line reconciles to the **100.00 crore** total. EduMesh also presents alternative portfolios and explains which changed condition produced each one.
 
-The Streamlit app has ten pages: **Home, Education Intelligence, Institution Intelligence, Investment Intelligence, Plan a Budget, Recommended Allocation, Resource Optimization, Explain & Compare, Review & Reports, and Data & Methodology**. A four-step budget wizard guides the main decision. It starts with a complete six-institution **simulated** registry, so no upload is required for a demo. Selecting institutions sends their recorded salaries, demand, safe capacity, facility inspections, research spending, and reusable stock directly into the optimizer. Editing and validating the registry creates a new snapshot and requires a new solve. Missing evidence remains unknown and blocks the affected recommendation.
+## Use your own inputs
 
-The four challenge CSVs are normalized with missing values preserved; historical learning and forecast models are backtested. The 14-project catalogue, learning and practical-delivery assumptions, and policy weights are still **simulated V4 reference inputs**, never observed local outcomes. Budget-to-learning, infrastructure-return, research-productivity and peer DEA models remain unavailable until comparable verified data exist. A human review log does not grant financial approval.
+Open **Local Planning** to enter all planning inputs on **one page**:
 
-### Run the app
+**Plan details → Budget → Institutions → Needs → Projects and rules → Generate recommendation**
 
-From the repository root in PowerShell:
+You can add institutions manually or use the advanced CSV editor. For each institution, the app validates the record and updates the salary and capacity picture. Local investment ideas include a cost, an institution, an evidence note and five visible policy factors: need, equity, use of existing resources, readiness and documentation.
+
+The six main app sections are **Overview**, **Global Insights**, **Local Planning**, **Recommendation**, **Explain & Compare**, and **Reports & Methods**. The result shows the complete budget distribution, funded and deferred actions, resource reuse, alternatives, assumptions, source coverage and the report for the currently selected option.
+
+## Run locally
+
+Use PowerShell from the repository root:
 
 ```powershell
 python -m venv .venv
@@ -46,60 +61,60 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app/Home.py
 ```
 
-Open the local URL printed by Streamlit. Use **Plan a Budget** to enter the total, other protected costs, commitments and reserve; choose institutions; review needs; then set funding rules and generate a plan. **Recommended Allocation** shows the entire budget: selected-institution salary, other protected costs, commitments, reserve, selected projects and unallocated balance. The distribution reconciles to the entered total. Edit or upload records under **Institution Intelligence → Edit or upload registry**, then validate them to create a new snapshot. The local review log is stored under ignored `data/local_private/`.
+Open the local address printed by Streamlit, usually **http://localhost:8501**. The Streamlit Community Cloud main file is `app/Home.py`. The planning flow runs locally and needs no API key. There is no separate HTTP API; the Streamlit UI calls the Python planning services directly.
 
-### Suggested two-minute demonstration
-
-1. On **Home**, state the problem: historical national patterns are context, while local records determine salary protection and project eligibility.
-2. On **Plan a Budget**, complete the four steps without uploading a file. Select the six demo institutions and generate a recommendation.
-3. On **Recommended Allocation**, show the reference 100 crore: 55 salary + 10 other protected + 0 commitments + 5 reserve + 28.98 selected projects + 1.02 unallocated.
-4. On **Institution Intelligence**, change `DEMO-P01` safe seats from 700 to 1,050 and validate the edited registry. Generate a new plan. Rural expansion becomes ineligible; selected projects total 27.98 crore and 2.02 crore remains unallocated.
-5. On **Explain & Compare**, inspect the reasons, input version and re-solved alternative. Policy points describe the stated rubric, not predicted learning gains. On **Review & Reports**, download the exact simulated budget report.
-
-The backend also runs without Streamlit:
-
-```powershell
-python -m edumesh.cli inventory
-python -m edumesh.cli train
-python -m edumesh.cli demo --rural-seats 1050
-```
-
-`train` writes dataset hashes, feature tables, splits, the fitted forecast pipeline and evaluation report under ignored `artifacts/`. The historical forecast uses training target years through 2012, validation in 2013–14 and an untouched 2015–19 test period. The LCG fit is a cross-country association, not a causal estimate.
-
-To run the checks:
+To run the automated checks:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests -q
+.\.venv\Scripts\python.exe -m compileall -q app edumesh
 ```
 
-| Dataset in [`data/raw/`](data/raw/) | Planned use |
+The backend also exposes command-line workflows:
+
+```powershell
+.\.venv\Scripts\python.exe -m edumesh.cli inventory
+.\.venv\Scripts\python.exe -m edumesh.cli train
+.\.venv\Scripts\python.exe -m edumesh.cli demo --rural-seats 1050
+```
+
+Training outputs go to the ignored `artifacts/` directory.
+
+## How the recommendation is produced
+
+```text
+Institution records + budget + project costs + policy choices
+    → registry validation and a versioned snapshot
+    → project eligibility and visible priority scores
+    → constrained portfolio optimization
+    → independent budget and rule verification
+    → alternative plans, explanations and report
+```
+
+The optimizer uses **OR-Tools CP-SAT**. It treats protected salary and obligations, project affordability, level funding limits, safety rules, prerequisites, conflicts and available stock as hard constraints. An independent verifier checks the resulting allocation. A changed institution record, budget, cost or assumption requires a new solve.
+
+The five-factor score expresses a **transparent policy preference**. It is not an estimate of future learning gains. Global country comparisons provide historical context; they do not determine which local project is optimal or prove a causal effect.
+
+## Data and transparency
+
+- **Historical source data:** Four supplied challenge CSVs under `data/raw/`, plus downloaded public indicator and official-file collections under `data/external/`. Sources, observation years and missing values are shown in the app.
+- **Guided example:** Six fictional institutions and 14 illustrative candidate actions. Their project costs and supplemental learning values are examples.
+- **Officer-entered data:** Self-reported scenario inputs. The app validates their structure and arithmetic, but does not independently verify the underlying records.
+- **Unknown evidence:** Missing demand, inspection, research or asset information remains unknown and can block a dependent action.
+
+The app includes a **35-metric library**, historical model checks and resource-reuse analysis. Historical associations and forecast backtests are displayed with their limits. The app does **not** claim to predict the learning impact or financial return of a proposed budget.
+
+For real expenditure decisions, institutions and costs need authoritative review, and the deployment needs authentication, access controls and a governed approval process. The current human-review entry documents scrutiny; it does not authorize spending.
+
+## Repository map
+
+| Path | What it contains |
 | --- | --- |
-| `basic_edu_share.csv` | Historical education access and attainment context |
-| `gender_edu_gap.csv` | Gender differences in enrolment |
-| `learning_adjusted_years.csv` | Learning-adjusted years of schooling |
-| `out_of_school_children.csv` | Out-of-school population trends |
+| `app/Home.py` | Streamlit entrypoint and six-section routing |
+| `app/views/global_ui/` | Active interface, including the one-page planner and result views |
+| `app/local_services.py` | Connection between the interface and planning engine |
+| `edumesh/` | Data processing, registry validation, metrics, scoring, optimizer, alternatives, explanation and audit |
+| `data/raw/`, `data/external/` | Supplied challenge data and downloaded public sources |
+| `tests/` | Backend and end-to-end UI checks |
 
-These files are unchanged copies of the supplied `Dataset/01_original/` challenge data.
-
-The downloaded collection is under [`data/external/`](data/external/):
-
-| Collection | Contents |
-| --- | --- |
-| `wdi/` | World Bank indicator panel, per-indicator and per-domain extracts, country metadata, and coverage information |
-| `official_files/` | HCI and HCI+ data, a UIS SDG 4 archive, and a UGC annual report |
-| `hci_plus_bangladesh_niger.csv` | Bangladesh and Niger extract from HCI+ |
-
-Download status and source URLs are recorded in `data/external/run_report.json` and `data/external/official_files/download_log.csv`. The downloaded WDI indicators and official files have different definitions, dates, and coverage; their presence alone does not qualify a budget-outcome or institutional model. The original acquisition pack's README files, download tools, empty templates, and the local V4 documentation folder are excluded from Git.
-
-## Project structure and team ownership
-
-| Path | Responsibility |
-| --- | --- |
-| `app/views/intelligence/` | Education and investment intelligence UI |
-| `app/views/planning/` | Budget and policy planning UI |
-| `app/components/`, `app/assets/` | Shared interface components and assets |
-| `edumesh/` | Dataset adapters, validation, metrics, historical models, scoring, solver, explanation and audit |
-| `data/` | Challenge data and future verified or clearly labelled demo inputs |
-| `tests/` | Backend, UI, and integration checks as features are built |
-
-The app keeps the two UI areas while `app/local_services.py` binds them to the local backend. `app/services.py` and the reference fixtures remain for isolated UI previews and tests.
+**EduMesh supports a decision that an officer can inspect and challenge. The final decision remains human.**

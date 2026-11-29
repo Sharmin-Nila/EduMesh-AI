@@ -3,9 +3,12 @@
 from collections import defaultdict
 from copy import deepcopy
 from decimal import Decimal
+from fractions import Fraction
 
 from edumesh.demo import BASE, CAPS_CRORE, CRORE, FLOORS_CRORE, demo_problem
 from edumesh.optimizer import solve_portfolio
+from edumesh.scoring import score_project
+from edumesh.eligibility import evaluate_candidate
 
 
 PROJECT_ROLES = {
@@ -30,7 +33,8 @@ def _block(row, reason):
 def run_registry_plan(snapshot, selected_ids, *, total_crore=100,
                       protected_crore=10, commitments_crore=0, reserve_crore=5,
                       supplemental_inputs=None, floors=None, caps=None,
-                      project_overrides=None, force_replacement=False):
+                      project_overrides=None, force_replacement=False,
+                      custom_projects=None):
     """Use selected registry rows as salary, capacity, facility, research and stock inputs.
 
     Supplemental learning and policy values remain labelled as synthetic scenario
@@ -47,8 +51,9 @@ def run_registry_plan(snapshot, selected_ids, *, total_crore=100,
     selected = [institutions[pid] for pid in sorted(chosen)]
     periods = {row["fiscal_year"] for row in selected}
     countries = {row["country_code"] for row in selected}
-    if len(periods) != 1 or len(countries) != 1 or countries != {"BGD"}:
-        raise ValueError("Selected institutions need one Bangladesh fiscal scope")
+    currencies = {row["currency"] for row in selected}
+    if len(periods) != 1 or len(countries) != 1 or len(currencies) != 1:
+        raise ValueError("Selected institutions must share one country, fiscal year, and currency")
     roles = defaultdict(list)
     for row in selected:
         if row.get("planning_role"):
@@ -131,15 +136,55 @@ def run_registry_plan(snapshot, selected_ids, *, total_crore=100,
         caps=CAPS_CRORE if caps is None else caps,
         project_overrides=project_overrides,
     )
+    for proposal in custom_projects or ():
+        pid = str(proposal.get("id", ""))
+        institution_id = proposal.get("institution_id")
+        if (not pid.startswith("USER-A") or pid in {row["id"] for row in problem["projects"]}
+                or institution_id not in chosen):
+            raise ValueError("Officer proposal needs a unique ID and a selected institution")
+        name = str(proposal.get("name", "")).strip()
+        source_id = str(proposal.get("source_id", "")).strip()
+        cost = proposal.get("cost")
+        need = proposal.get("need_percent")
+        if not name or not source_id or type(cost) is not int or cost <= 0 or type(need) is not int or not 0 <= need <= 100:
+            raise ValueError("Officer proposal needs a name, evidence note, positive BDT cost and need from 0 to 100")
+        scores = {key: proposal.get(key) for key in ("equity", "resource", "readiness", "evidence")}
+        score = score_project(Fraction(need, 100), scores,
+                              evidence_ids=[source_id, snapshot["snapshot_id"]],
+                              rule_version="officer-scenario-v1")
+        eligibility = evaluate_candidate(
+            need_severity=Fraction(need, 100), cost_bdt=cost, authority=True,
+            verified_need=scores["evidence"] >= 2, evidence_id=source_id,
+            ready=scores["readiness"] >= 3,
+        )
+        actual_cost = (project_overrides or {}).get(pid, {}).get("cost", cost)
+        problem["projects"].append({
+            "id": pid, "name": name, "level": institutions[institution_id]["education_level"],
+            "category": str(proposal.get("category", "other")),
+            "cost": actual_cost, "need": score["components"]["need"],
+            "components": list(score["components"].values()), "points": score["points"],
+            "eligible": eligibility["status"] == "ELIGIBLE",
+            "eligibility_status": eligibility["status"],
+            "reason": f"Officer-proposed option for {institutions[institution_id]['name']}; "
+                      f"{eligibility['reason']}",
+            "evidence_ids": score["evidence_ids"], "asset_units": {},
+            "data_status": "USER_REPORTED", "institution_ids": [institution_id],
+            "registry_snapshot_id": snapshot["snapshot_id"],
+        })
     problem.update({
         "registry_snapshot_id": snapshot["snapshot_id"],
         "selected_institution_ids": sorted(chosen),
         "scope_id": "REGISTRY-" + snapshot["snapshot_id"],
         "fiscal_year": next(iter(periods)),
-        "source_refs": snapshot["source_refs"],
+        "country_code": next(iter(countries)),
+        "currency": next(iter(currencies)),
+        "source_refs": sorted(set(snapshot["source_refs"] +
+                                  [str(row["source_id"]) for row in (custom_projects or ())])),
         "salary_source": "sum of selected institution locked_salary lines",
     })
     for row in problem["projects"]:
+        if row["id"] not in PROJECT_ROLES:
+            continue
         linked = [institution["institution_id"]
                   for role in PROJECT_ROLES[row["id"]] for institution in roles.get(role, [])]
         row["institution_ids"] = sorted(set(linked))
@@ -175,6 +220,9 @@ def run_registry_plan(snapshot, selected_ids, *, total_crore=100,
     return {
         "problem": problem, "resource_bundle": bundle, "result": result,
         "inputs": inputs, "force": list(force), "exclude": [],
+        "custom_projects": list(custom_projects or ()),
+        "scenario_origin": "USER_ENTERED" if any(row["data_status"] == "USER_REPORTED"
+                                                 for row in selected) else "DEMO",
         "registry_snapshot_id": snapshot["snapshot_id"],
         "selected_institution_ids": sorted(chosen),
         "missing_evidence": sorted(missing),

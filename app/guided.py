@@ -12,6 +12,7 @@ from edumesh.demo import BASE, CAPS_CRORE, FLOORS_CRORE
 from app.ui import hero
 from app.demo.portfolio_registry import demo_registry
 from app.views.intelligence import registry as registry_view
+from app import world_view
 
 
 def _cr(amount):
@@ -75,6 +76,7 @@ def start(services, context):
             _story_card(title, body)
     st.caption("Demo records and candidate project costs are illustrative. This is scenario planning, not a forecast of learning gains or spending approval.")
     with st.expander("Why local records matter · historical context"):
+        world_view.render_globe(services)
         bangladesh = services.country_profile("BGD")
         niger = services.country_profile("NER")
         b, n = st.columns(2)
@@ -296,12 +298,16 @@ def _summary(run):
 
 def _brief(run, lines, levels, projects):
     result = run["result"]
+    origin = ("self-reported Bangladesh scenario" if run.get("scenario_origin") == "USER_ENTERED"
+              else "fictional V4 reference case")
     rows = [
         "# EduMesh AI · Planning summary",
         "",
-        "**Scope:** fictional V4 reference case, 2026–27, BDT. Human review is required.",
+        f"**Scope:** {origin}, {run['problem'].get('fiscal_year', 'UNKNOWN')}, BDT. Human review is required.",
         f"**Input hash:** `{result['input_hash']}`",
         f"**Registry snapshot:** `{run.get('registry_snapshot_id', 'reference example')}`",
+        f"**Chosen option:** {run.get('option_label', 'Recommended plan')}",
+        f"**Option ID:** {run.get('option_id', result['input_hash'][:12])}",
         f"**Selected institutions:** {', '.join(run.get('selected_institution_ids', [])) or 'reference case'}",
         f"**Solver:** {result['status']}; independent constraint check: {'passed' if result['verified'] else 'failed'}.",
         "",
@@ -326,20 +332,60 @@ def _brief(run, lines, levels, projects):
                 for row in projects)
     rows.extend(["", f"**Total policy points:** {result['points']}.",
                  "Policy points are priority rubric scores, not predicted learning gains.",
-                 "Salary, safe seats, facility inspection, research spending and reader stock came from the selected simulated registry where available.",
-                 "Supplemental learning and readiness values are simulated officer inputs.",
-                 "This simulated allocation does not authorize spending."])
+                 "Salary, safe seats, facility inspection, research spending and reader stock came from the selected registry where available.",
+                 "Supplemental learning and readiness values are scenario assumptions; review them before any real decision.",
+                 "This scenario allocation does not authorize spending."])
     return "\n".join(rows) + "\n"
 
 
 def distribution(services, context):
+    base_run = context.get("custom_scenario")
+    scope_run = base_run or _current(services, context)
+    is_reference = context.get("planning_preview_scenario", "baseline") == "baseline"
+    st.caption("BUDGET RECOMMENDATION · " +
+               ("SELF-REPORTED SCENARIO" if scope_run.get("scenario_origin") == "USER_ENTERED" else "SIMULATED SAMPLE"))
+    st.header("Your budget options")
+    st.caption("Reference case" if is_reference else
+               f"Based on {len(scope_run.get('selected_institution_ids', []))} selected institutions · FY {scope_run['problem'].get('fiscal_year', 'UNKNOWN')} · BDT crore")
+    if base_run and base_run.get("result", {}).get("verified"):
+        alternatives = base_run.get("alternatives", [])
+        if alternatives:
+            names = ["Recommended plan", *[f"Alternative {index}: {item['label']}"
+                                           for index, item in enumerate(alternatives, 1)]]
+            recommended = base_run["result"]
+            st.success(f"Recommended: {len(recommended['selected'])} projects, "
+                       f"{_cr(recommended['spent'])} invested and {_cr(recommended['unallocated'])} left available. "
+                       "This has the highest policy score under the current rules.")
+            st.subheader("Three other ways to use the same budget")
+            st.caption("Each alternative is re-solved after requiring or removing one project. Fewer options appear if no other distinct feasible plans exist.")
+            project_names = {row["id"]: row["name"] for row in base_run["problem"]["projects"]}
+            def changed_projects(index):
+                if index == 0:
+                    return "Highest priority score"
+                option = alternatives[index - 1]
+                changes = []
+                if option["added"]:
+                    changes.append("Adds " + ", ".join(project_names[pid] for pid in option["added"]))
+                if option["removed"]:
+                    changes.append("Removes " + ", ".join(project_names[pid] for pid in option["removed"]))
+                return "; ".join(changes)
+            for column, (index, option) in zip(st.columns(len(alternatives)), enumerate(alternatives, 1)):
+                with column, st.container(border=True):
+                    st.markdown(f"**Alternative {index}**")
+                    st.write(option["label"])
+                    st.metric("Priority points", option["result"]["points"],
+                              delta=option["result"]["points"] - recommended["points"])
+                    st.caption(f"Project spending: {_cr(option['result']['spent'])} · "
+                               f"Unallocated: {_cr(option['result']['unallocated'])}")
+                    st.caption(changed_projects(index))
+            choice = st.selectbox("Choose a plan to inspect", list(range(len(names))),
+                                  index=context.get("chosen_plan", 0),
+                                  format_func=lambda index: names[index],
+                                  key=f"plan_option_{base_run['result']['input_hash'][:12]}")
+            context["chosen_plan"] = choice
+            st.caption("All options use the same budget and institutions. Priority points describe policy preferences, not predicted learning gains.")
     run = _current(services, context)
     result = run["result"]
-    is_reference = context.get("planning_preview_scenario", "baseline") == "baseline"
-    st.caption("RECOMMENDED ALLOCATION · REGISTRY-LINKED SIMULATED PLAN")
-    st.header("See where the complete budget goes")
-    st.caption("Reference case" if is_reference else
-               f"Selected institutions: {len(run.get('selected_institution_ids', []))} · snapshot {run.get('registry_snapshot_id', 'unknown')}")
     if result["selected"] is None or not result.get("verified"):
         if result["status"] == "PROTECTED_BUDGET_SHORTFALL":
             st.error(f"Protected costs exceed the total by {_cr(result['shortfall'])}. No projects can be funded.")
@@ -347,6 +393,13 @@ def distribution(services, context):
             st.error(f"No valid allocation meets the entered rules ({result['status']}). Adjust the budget or funding rules.")
         st.button("Edit inputs", on_click=_next, args=(context, "Plan a Budget"))
         return
+    status = ("Optimal under its stated rules" if result["status"] == "OPTIMAL"
+              else "Feasible under its stated rules")
+    st.info(f"Viewing {run.get('option_label', 'Recommended plan')}: {status.lower()}. "
+            f"{len(result['selected'])} projects receive {_cr(result['spent'])}; "
+            f"{_cr(result['unallocated'])} stays unallocated.")
+    if run.get("missing_evidence"):
+        st.info(f"{len(run['missing_evidence'])} evidence item(s) need checking. Affected projects were not recommended.")
     _summary(run)
     lines = budget_distribution(run)
     _budget_chart(lines)
@@ -361,14 +414,28 @@ def distribution(services, context):
     st.dataframe(by_level, hide_index=True, width="stretch")
     with st.expander("Project funding by purpose"):
         st.dataframe(category_distribution(run), hide_index=True, width="stretch")
-    st.subheader("Projects selected")
+    st.subheader("What receives funding")
     projects = selected_projects(run)
     if projects:
         st.dataframe(projects, hide_index=True, width="stretch")
     else:
         st.info("No project is selected; available funds remain unallocated.")
-    st.caption(f"{result['points']} policy rubric points · independent constraint check passed · input {result['input_hash'][:12]}")
-    st.caption("Policy points compare priorities; they are not predicted learning gains.")
+    deferred = [row for row in run["problem"]["projects"] if row["id"] not in result["selected"]]
+    with st.expander(f"What was not funded · {len(deferred)} options"):
+        st.dataframe([
+            {"Project": row["name"], "Cost · cr": row["cost"] / CRORE,
+             "Status": "Needs evidence" if row["eligibility_status"] == "NEEDS_VERIFICATION"
+                       else "Not eligible" if not row["eligible"] else "Not selected under these rules",
+             "Reason to inspect": row["reason"]}
+            for row in deferred
+        ], hide_index=True, width="stretch")
+    with st.expander("How was this recommendation calculated?"):
+        st.write(f"{result['points']} policy priority points. Solver status: {result['status']}; independent constraint check passed.")
+        st.caption(f"Registry version: {run.get('registry_snapshot_id', 'reference')} · exact input: {result['input_hash'][:12]}")
+        st.caption("Policy points express stated priorities, not predicted learning gains. Candidate actions and costs are illustrative until locally reviewed.")
+    with st.expander("Compare the historical country context"):
+        world_view.render_comparison(services, key="allocation_country_comparison")
+        st.caption("The optimizer uses your local institutions, project costs, protected funding and policy scores. Country comparisons offer context; they do not validate a local project or predict its impact.")
     st.download_button("Download one-page plan summary", _brief(run, lines, by_level, projects),
                        file_name="edumesh-plan-summary.md", mime="text/markdown")
     left, right = st.columns(2)
@@ -381,11 +448,13 @@ def explain(services, context):
     run = _current(services, context)
     result = run["result"]
     st.caption("EXPLAIN & COMPARE · EXACT CURRENT INPUTS")
-    st.header("Why did this portfolio change?")
+    st.header("Why this plan, and what could change?")
     if result["selected"] is None or not result.get("verified"):
         st.warning("A feasible verified allocation is needed for a trade-off explanation.")
         st.button("Edit inputs", on_click=_next, args=(context, "Plan a Budget"))
         return
+    if run.get("option_label"):
+        st.info(f"You are inspecting {run['option_label']}. This option changes one project requirement while keeping the same budget and institution records.")
     previous = context.get("comparison_run")
     comparable = (previous and previous.get("registry_snapshot_id") == run.get("registry_snapshot_id")
                   and previous.get("selected_institution_ids") == run.get("selected_institution_ids")
@@ -414,7 +483,15 @@ def explain(services, context):
     b.metric("Cost", _cr(project["cost"]))
     c.metric("Policy points", project["points"])
     st.write(f"**Local evidence:** {project['reason'].capitalize()}.")
-    st.caption(f"Eligibility: {project['eligibility_status']} · Evidence: {', '.join(project['evidence_ids'])}")
+    st.subheader("What contributed to its priority score?")
+    factors = ("Need", "Equity", "Use of existing resources", "Ready to deliver", "Evidence quality")
+    st.bar_chart(pd.DataFrame({"Factor": factors, "Points": project["components"]}),
+                 x="Factor", y="Points", horizontal=True)
+    st.caption("These are transparent policy preference points out of 30, not a prediction of learning improvement.")
+    with st.expander("Evidence and scoring details"):
+        st.write(f"Eligibility: {project['eligibility_status']}")
+        st.write("Evidence IDs: " + ", ".join(project["evidence_ids"]))
+        st.write("Maximum points: need 10, equity 6, resource use 5, readiness 5, evidence 4.")
     alternative = services.explain_project(context.get("planning_preview_scenario", "baseline"), project["id"])
     if alternative["status"] == "COMPUTED":
         st.markdown("**What if we make the opposite choice?**")

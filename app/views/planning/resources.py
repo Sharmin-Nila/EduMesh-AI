@@ -23,7 +23,7 @@ def render(services, context):
                     if bundle["transferred"] else "No transfer in this scenario"
                 )
                 reuse["recipient"] = "Selected secondary institutions"
-                reuse["condition"] = "Inspected stock" if readers else "No transferable inventory"
+                reuse["condition"] = "Recorded safe stock" if readers else "No transferable inventory"
                 reuse["compatibility"] = "Compatible" if readers else "UNKNOWN"
     st.subheader("Reusable sustainability readers")
     supplied = reuse["transferred"] + reuse["purchased"]

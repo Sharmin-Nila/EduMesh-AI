@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 from functools import lru_cache
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from app.demo import data as displays
 from app.demo import registry
@@ -14,6 +16,7 @@ from edumesh.institutions import validate_registry
 from edumesh.metrics import institution_metrics, research_metrics
 from edumesh.scenarios import run_scenario
 from edumesh.registry_planning import run_registry_plan
+from edumesh.alternatives import top_alternatives
 from edumesh.explain import explain_project
 from edumesh.audit import record_review, review_history
 
@@ -169,6 +172,7 @@ class LocalServices:
         self.context.setdefault("validated_snapshots", {})[result["snapshot_id"]] = result
         self.context["snapshot_id"] = result["snapshot_id"]
         self.context["demo_registry_loaded"] = True
+        self.context["scenario_origin"] = "DEMO"
         self.context["validated_records"] = tables
         return result
 
@@ -180,20 +184,23 @@ class LocalServices:
         self.context["plan_stale"] = True
         self.context["run_id"] = None
         self.context["planning_preview_scenario"] = "baseline"
+        self.context["scenario_origin"] = "DEMO"
         self.context["wizard_reset_required"] = True
         return self.ensure_demo_registry()
 
     def solve_registry_plan(self, *, selected_ids, total_crore, protected_crore,
                             commitments_crore, reserve_crore, supplemental_inputs,
-                            floors, caps, project_overrides=None, force_replacement=False):
+                            floors, caps, project_overrides=None, force_replacement=False,
+                            custom_projects=None):
         snapshot = self._snapshot(self.context.get("snapshot_id"))
         run = run_registry_plan(
             snapshot, selected_ids, total_crore=total_crore,
             protected_crore=protected_crore, commitments_crore=commitments_crore,
             reserve_crore=reserve_crore, supplemental_inputs=supplemental_inputs,
             floors=floors, caps=caps, project_overrides=project_overrides,
-            force_replacement=force_replacement,
+            force_replacement=force_replacement, custom_projects=custom_projects,
         )
+        run["alternatives"] = top_alternatives(run["problem"], run["result"])
         previous = self.context.get("custom_scenario")
         if (previous and previous.get("registry_snapshot_id") == run["registry_snapshot_id"]
                 and previous.get("selected_institution_ids") == run["selected_institution_ids"]
@@ -202,6 +209,7 @@ class LocalServices:
         else:
             self.context.pop("comparison_run", None)
         self.context["custom_scenario"] = run
+        self.context["chosen_plan"] = 0
         self.context["planning_preview_scenario"] = "custom"
         self.context["plan_stale"] = False
         self.context["run_id"] = run["result"]["input_hash"][:12]
@@ -258,6 +266,7 @@ class LocalServices:
     def planning_fixture(self):
         data = deepcopy(_planning())
         if custom := self.context.get("custom_scenario"):
+            custom = self.active_run()
             data["custom"] = _as_view(custom)
             budget = custom["problem"]["budget"]
             data["custom_budget"] = {
@@ -303,7 +312,7 @@ class LocalServices:
 
     def _run_for(self, scenario):
         if scenario == "custom":
-            return self.context["custom_scenario"]
+            return self.active_run()
         options = {
             "baseline": {},
             "capacity": {"local_inputs": {**run_scenario()["inputs"], "rural_seats": 1050}},
@@ -312,20 +321,51 @@ class LocalServices:
         }
         return run_scenario(**options[scenario])
 
+    def active_run(self):
+        """Exact option selected by the officer for viewing and review."""
+        run = self.context["custom_scenario"]
+        choice = self.context.get("chosen_plan", 0)
+        if choice == 0:
+            return run
+        options = run.get("alternatives", [])
+        if type(choice) is not int or not 1 <= choice <= len(options):
+            raise ValueError("Unknown recommendation option")
+        option = options[choice - 1]
+        return {**run, "result": option["result"],
+                "force": option["force"], "exclude": option["exclude"],
+                "option_id": option["option_id"], "option_label": option["label"]}
+
     def current_plan(self, scenario="baseline"):
         """Return the exact active input and solve for guided presentation."""
         return self._run_for(scenario)
 
     def explain_project(self, scenario, project_id):
         run = self._run_for(scenario)
-        return explain_project(run["problem"], run["result"], project_id)
+        return explain_project(run["problem"], run["result"], project_id,
+                               base_force=run.get("force", ()), base_exclude=run.get("exclude", ()))
 
     def record_review(self, scenario, reviewer, reason):
         run = self._run_for(scenario)
+        if run.get("option_id"):
+            if not reason.strip():
+                raise ValueError("A review reason is required")
+            reason = (reason.strip() + f"\nChosen option: {run['option_label']} "
+                      f"({run['option_id']})")
         return record_review(problem=run["problem"], result=run["result"],
                              force=run["force"], exclude=run["exclude"],
                              snapshot_id=run.get("registry_snapshot_id", "SIMULATED-V4-REFERENCE"),
-                             reviewer=reviewer, reason=reason)
+                             reviewer=reviewer, reason=reason,
+                             db_path=self._review_db())
 
     def review_history(self):
-        return review_history()
+        if "_review_tempdir" not in self.context:
+            return []
+        return review_history(self._review_db())
+
+    def _review_db(self):
+        """Keep public-demo reviews isolated to this browser session."""
+        folder = self.context.get("_review_tempdir")
+        if folder is None:
+            folder = TemporaryDirectory(prefix="edumesh_reviews_")
+            self.context["_review_tempdir"] = folder
+        return Path(folder.name) / "reviews.sqlite3"

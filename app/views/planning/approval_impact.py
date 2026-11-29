@@ -9,7 +9,7 @@ def render(services, context):
     current = data[scenario]
     result = current["result"]
     st.subheader("Draft review")
-    st.caption("Verified solver result · simulated institution snapshot")
+    st.caption("Verified solver result · selected institution snapshot · human review only")
     reviewer = st.text_input("Reviewer label (demo only; avoid personal names)")
     reason = st.text_area("Review reason")
     selected = set(result["selected"] or ())
@@ -20,6 +20,7 @@ def render(services, context):
         f"Solver status: {result['status']}",
         f"Input hash: {result['input_hash']}",
         f"Registry snapshot: {current.get('registry_snapshot_id', 'reference example')}",
+        f"Chosen option: {services.active_run().get('option_label', 'Recommended plan')}",
         f"Allocated: {crore(result['spent'])}",
         f"Protected salary: {crore(result['salary'])}",
         f"Unallocated: {crore(result['unallocated'])}",

@@ -1,8 +1,10 @@
-"""EduMesh's guided Streamlit application.
+"""EduMesh AI — Global Explainable Education Budget Intelligence Platform.
 
-Run from the repository root with: python -m streamlit run app/Home.py
-Historical signals and fictional planning cases are computed locally.
+Run locally from the repository root with:
+    python -m streamlit run app/Home.py
 """
+
+from __future__ import annotations
 
 import sys
 from pathlib import Path
@@ -13,17 +15,38 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st
 
-from app.pages import PAGES
+from app import ui
+from app.components.header import active_section, render_header
 from app.local_services import LocalServices
-from app.ui import apply_theme
+from app.views.global_ui import (
+    explain_compare,
+    global_insights,
+    local_planning_one_page,
+    overview,
+    recommendation,
+    reports_methods,
+)
 
+SECTIONS = {
+    "overview": overview.render,
+    "global_insights": global_insights.render,
+    "local_planning": local_planning_one_page.render,
+    "recommendation": recommendation.render,
+    "explain_compare": explain_compare.render,
+    "reports_methods": reports_methods.render,
+}
 
-NAVIGATION = tuple(PAGES)
-JOURNEY = ("Home", "Plan a Budget", "Recommended Allocation", "Explain & Compare", "Review & Reports")
-EXPLORE = tuple(page for page in NAVIGATION if page not in JOURNEY)
+DEFAULT_SUBTAB = {
+    "global_insights": "gi_map",
+    "recommendation": "rec_summary",
+    "explain_compare": "ec_why",
+    "reports_methods": "rm_export",
+}
 
 DEFAULT_CONTEXT = {
     "country": "BGD",
+    "plan_name": "Guided reference example",
+    "plan_scope": "District / Municipality",
     "snapshot_id": None,
     "plan_id": None,
     "plan_version": None,
@@ -37,73 +60,34 @@ DEFAULT_CONTEXT = {
 }
 
 
-def _context():
+def _context() -> dict:
     context = st.session_state.setdefault("context", {})
     for key, value in DEFAULT_CONTEXT.items():
         context.setdefault(key, value)
     return context
 
 
-def _sidebar(context):
-    destination = context.pop("navigate_to", None)
-    if destination in NAVIGATION:
-        st.session_state["edumesh_active_page"] = destination
-    active = st.session_state.setdefault("edumesh_active_page", "Home")
-    if active not in NAVIGATION:
-        active = st.session_state["edumesh_active_page"] = "Home"
-    st.sidebar.markdown("## EduMesh AI")
-    st.sidebar.caption("Education budget planning")
-    st.sidebar.markdown("**YOUR PLAN**")
-    for page in JOURNEY:
-        st.sidebar.button(page, key=f"nav_{page}", use_container_width=True,
-                          type="primary" if active == page else "secondary",
-                          on_click=_show_page, args=(page,))
-    with st.sidebar.expander("Explore data and tools", expanded=active in EXPLORE):
-        for page in EXPLORE:
-            st.button(page, key=f"nav_{page}", use_container_width=True,
-                      type="primary" if active == page else "secondary",
-                      on_click=_show_page, args=(page,))
-    st.sidebar.divider()
-    if context.get("registry_upgrade_notice"):
-        st.sidebar.warning(context["registry_upgrade_notice"])
-    if context.get("registry_draft_changed") or context.get("plan_stale"):
-        st.sidebar.warning("Your inputs changed. Generate an updated plan.")
-    elif context.get("custom_scenario", {}).get("result", {}).get("verified"):
-        st.sidebar.success("Recommendation ready to review")
-    else:
-        st.sidebar.info("Start with the guided sample or enter your own scenario.")
-    with st.sidebar.expander("Plan details"):
-        st.caption("Bangladesh · FY 2026–27 · BDT crore")
-        st.caption(f"Registry version: {context.get('snapshot_id') or 'not created'}")
-        st.caption(f"Recommendation: {context.get('run_id') or 'not generated'}")
-        st.caption("A recommendation supports a human decision; it does not approve spending.")
-    return st.session_state["edumesh_active_page"]
-
-
-def _show_page(page):
-    st.session_state["edumesh_active_page"] = page
-
-
 def main():
     st.set_page_config(
-        page_title="EduMesh AI · Explainable education planning",
-        page_icon="📚",
+        page_title="EduMesh AI · Global Education Budget Intelligence",
+        page_icon="🌐",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="collapsed",
     )
-    apply_theme()
+
     context = _context()
     services = LocalServices(context)
-    page = _sidebar(context)
+    current = active_section(context)
+    active_sub = st.session_state.get(f"em_sub_{current}", DEFAULT_SUBTAB.get(current))
 
-    st.caption("EDUMESH AI  /  BANGLADESH PLANNING WORKSPACE")
-    PAGES[page](services, context)
+    ui.apply_theme(active_nav=current, active_sub=active_sub)
+    render_header(context, current)
 
-    st.divider()
-    st.caption(
-        "Scenario recommendations use the inputs and rules shown. Historical country patterns "
-        "do not prove a local need or predict learning gains."
-    )
+    if notice := context.get("registry_upgrade_notice"):
+        ui.callout(notice, kind="warn", title="Registry format updated")
+
+    SECTIONS[current](services, context)
+    ui.footer()
 
 
 if __name__ == "__main__":

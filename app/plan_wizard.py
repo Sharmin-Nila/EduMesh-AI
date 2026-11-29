@@ -1,15 +1,18 @@
 """Four-step registry-linked budget wizard for the public simulated demo."""
 
 from decimal import Decimal, InvalidOperation
+import re
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from app import manual_registry
+from app import manual_registry, manual_projects
 from app.demo.portfolio_registry import demo_registry
 from app.views.intelligence import registry as registry_view
 from edumesh.demo import BASE, CAPS_CRORE, FLOORS_CRORE
+from edumesh.registry_planning import PROJECT_ROLES
+from edumesh.reuse import cost_resource_bundle
 from app.ui import intro
 
 
@@ -29,17 +32,21 @@ def _draft(services, context):
         registry_view.load_draft(context.get("validated_records") or demo_registry())
         context["registry_draft_changed"] = False
     draft = st.session_state.get("plan_draft")
-    if draft is None or draft.get("snapshot_id") != snapshot["snapshot_id"]:
-        baseline = services.current_plan("baseline")
+    required = {"budget", "selected_ids", "supplemental", "floors", "caps",
+                "source_mode", "fiscal_year"}
+    if (not isinstance(draft, dict) or draft.get("snapshot_id") != snapshot["snapshot_id"]
+            or not required.issubset(draft)):
         draft = {
             "snapshot_id": snapshot["snapshot_id"],
             "source_mode": "own" if context.get("scenario_origin") == "USER_ENTERED" else "demo",
+            "fiscal_year": snapshot["records"]["institutions"][0]["fiscal_year"],
             "budget": {"total": 100.0, "protected": 10.0, "commitments": 0.0, "reserve": 5.0},
             "selected_ids": [row["institution_id"] for row in snapshot["records"]["institutions"]],
             "supplemental": {key: BASE[key] for key in SUPPLEMENTAL},
             "floors": dict(FLOORS_CRORE), "caps": dict(CAPS_CRORE),
             "force_replacement": False,
-            "costs": {row["id"]: row["cost"] / CRORE for row in baseline["problem"]["projects"]},
+            "cost_overrides": {},
+            "custom_projects": [],
         }
         st.session_state["plan_draft"] = draft
         st.session_state["wizard_step"] = 0
@@ -103,6 +110,13 @@ def _budget(services, snapshot, draft, context):
     if not salary_known:
         st.info("Next, add your institutions. Their salary total will be protected automatically before a recommendation is generated.")
     with st.form("wizard_budget"):
+        year = draft["fiscal_year"]
+        if source == "own":
+            year = st.text_input("Fiscal year · YYYY-YY", value=year,
+                                 disabled=bool(st.session_state.get("manual_registry_records", {}).get("institutions")),
+                                 help="Example: 2026-27. Once institutions are added, their fiscal year stays together.")
+        else:
+            st.caption("Sample fiscal year: 2026–27")
         a, b = st.columns(2)
         total = a.number_input("Total budget · crore BDT", min_value=0.0,
                                value=float(draft["budget"]["total"]), step=1.0, format="%.2f")
@@ -129,8 +143,13 @@ def _budget(services, snapshot, draft, context):
         else:
             st.caption("This is provisional. The institution salary total is added in the next step.")
     if submitted:
+        match = re.fullmatch(r"(\d{4})-(\d{2})", year.strip())
+        if not match or (int(match.group(1)) + 1) % 100 != int(match.group(2)):
+            st.error("Enter a fiscal year such as 2026-27.")
+            return
         if room < 0:
             return
+        draft["fiscal_year"] = year.strip()
         draft["budget"] = {"total": total, "protected": protected,
                            "commitments": commitments, "reserve": reserve}
         context["plan_stale"] = True
@@ -189,6 +208,7 @@ def _needs(snapshot, draft, context):
     selected = set(draft["selected_ids"])
     institutions = [row for row in snapshot["records"]["institutions"]
                     if row["institution_id"] in selected]
+    roles = {row.get("planning_role") for row in institutions}
     st.dataframe([
         {"Institution": row["name"], "Recorded situation":
          (f"{row['school_age_demand']:,} demand · {row['capacity']:,} safe seats"
@@ -217,26 +237,48 @@ def _needs(snapshot, draft, context):
     st.caption(f"The institution facts above are {origin}. The learning and delivery figures below are example starting values; change them to match your scenario.")
     current = draft["supplemental"]
     with st.form("wizard_needs"):
-        a, b, c = st.columns(3)
-        proficiency = a.number_input("Primary proficiency · %", min_value=0, max_value=100,
-                                     value=int(current["primary_proficiency"]))
-        secondary_delivered = b.number_input("Secondary practical hours delivered", min_value=0,
-                                             value=int(current["secondary_practical"][0]))
-        secondary_scheduled = c.number_input("Secondary practical hours scheduled", min_value=1,
-                                             value=int(current["secondary_practical"][1]))
-        with st.expander("More simulated need assumptions"):
-            retention = st.number_input("Secondary retention · %", min_value=0, max_value=100,
-                                        value=int(current["retention_pct"]))
-            college_gap = st.checkbox("College lab access is insufficient", value=current["college_lab_access_gap"])
-            college_practical = _pair("College practical hours", current["college_practical"])
-            tvet_practical = _pair("TVET practical hours", current["tvet_practical"])
-            research_ready = st.checkbox("University research grant delivery is ready",
-                                         value=current["research_ready"])
-            industry_ready = st.checkbox("Industry partner is ready", value=current["industry_partner_ready"])
-            industry_joint = _pair("Industry research projects", current["industry_joint"],
-                                   first="Joint", second="Total")
-            sustainability = st.checkbox("Sustainability learning materials are needed",
-                                         value=current["sustainability_gap"])
+        proficiency = current["primary_proficiency"]
+        secondary_delivered, secondary_scheduled = current["secondary_practical"]
+        retention = current["retention_pct"]
+        college_gap = current["college_lab_access_gap"]
+        college_practical = current["college_practical"]
+        tvet_practical = current["tvet_practical"]
+        research_ready = current["research_ready"]
+        industry_ready = current["industry_partner_ready"]
+        industry_joint = current["industry_joint"]
+        sustainability = current["sustainability_gap"]
+        if roles & {"rural_primary", "urban_primary"}:
+            proficiency = st.number_input("Primary learners meeting foundational expectations · %",
+                                          min_value=0, max_value=100,
+                                          value=int(current["primary_proficiency"]),
+                                          help="Use a comparable assessment. This is an example assumption until replaced.")
+        if "secondary" in roles:
+            secondary_delivered, secondary_scheduled = _pair(
+                "Secondary practical hours", current["secondary_practical"])
+        if roles & {"secondary", "college", "tvet", "higher"}:
+            extra = st.expander("Additional needs and readiness")
+        else:
+            extra = st.container()
+        with extra:
+            if "secondary" in roles:
+                retention = st.number_input("Secondary students staying through the year · %",
+                                            min_value=0, max_value=100,
+                                            value=int(current["retention_pct"]))
+                sustainability = st.checkbox("Sustainability learning materials are needed",
+                                             value=current["sustainability_gap"])
+            if "college" in roles:
+                college_gap = st.checkbox("College lab access is insufficient",
+                                          value=current["college_lab_access_gap"])
+                college_practical = _pair("College practical hours", current["college_practical"])
+            if "tvet" in roles:
+                tvet_practical = _pair("Technical practical hours", current["tvet_practical"])
+            if "higher" in roles:
+                research_ready = st.checkbox("University research grant delivery is ready",
+                                             value=current["research_ready"])
+                industry_ready = st.checkbox("Industry partner is ready",
+                                             value=current["industry_partner_ready"])
+                industry_joint = _pair("Industry research projects", current["industry_joint"],
+                                       first="Joint", second="Total")
         reviewed = st.checkbox("I have reviewed these need assumptions for this scenario",
                                value=draft.get("assumptions_reviewed", False),
                                help="For your own institutions, replace example figures with your best available records before continuing.")
@@ -274,6 +316,9 @@ def _rules(services, snapshot, draft, context):
     b.metric("Salary protected", f"{salary:.2f} cr")
     c.metric("Available for projects", f"{flexible:.2f} cr")
     st.caption("Projects and costs are illustrative scenario options. You can adjust the advanced rules below; salaries stay protected.")
+    if draft["source_mode"] == "own":
+        with st.expander("Add a local investment idea", expanded=not draft.get("custom_projects")):
+            manual_projects.render(draft, snapshot, context)
     with st.form("wizard_rules"):
         with st.expander("Advanced: minimum funding and limits"):
             a, b, c = st.columns(3)
@@ -292,21 +337,52 @@ def _rules(services, snapshot, draft, context):
                                         value=float(draft["caps"]["higher"]), step=1.0, format="%.2f")
             replacement = st.checkbox("Require secondary lab replacement instead of repair",
                                       value=draft["force_replacement"])
-        with st.expander("Advanced: revise illustrative project costs"):
+        with st.expander("Review example project costs before deciding",
+                         expanded=draft["source_mode"] == "own"):
             baseline = services.current_plan("baseline")
             original_costs = {row["id"]: row["cost"] for row in baseline["problem"]["projects"]}
+            chosen = set(draft["selected_ids"])
+            selected_roles = {row.get("planning_role") for row in snapshot["records"]["institutions"]
+                              if row["institution_id"] in chosen}
+            stock = sum(row["transferable_quantity"] for row in snapshot["records"].get("assets", [])
+                        if row["institution_id"] in chosen and row["asset_type"] == "reader"
+                        and row["safe"] and row["compatible"])
+            original_costs["A11"] = cost_resource_bundle(
+                demand=400, transferable=stock, transfer_cost_bdt=200,
+                new_cost_bdt=1000, other_cost_bdt=9_600_000,
+            )["total_project_cost_bdt"]
+            proposal_rows = []
+            selected_institutions = {row["institution_id"]: row for row in snapshot["records"]["institutions"]
+                                     if row["institution_id"] in chosen}
+            for proposal in draft.get("custom_projects", []):
+                if proposal["institution_id"] in selected_institutions:
+                    original_costs[proposal["id"]] = proposal["cost"]
+                    proposal_rows.append({
+                        "id": proposal["id"], "name": proposal["name"],
+                        "level": selected_institutions[proposal["institution_id"]]["education_level"],
+                    })
+            draft.setdefault("cost_overrides", {})
             catalogue = pd.DataFrame([
                 {"ID": row["id"], "Project": row["name"], "Level": row["level"].title(),
-                 "Cost (cr)": draft["costs"].get(row["id"], row["cost"] / CRORE)}
-                for row in baseline["problem"]["projects"]
+                 "Cost (cr)": draft["cost_overrides"].get(row["id"], original_costs[row["id"]] / CRORE)}
+                for row in [*baseline["problem"]["projects"], *proposal_rows]
+                if row["id"] not in PROJECT_ROLES or selected_roles.intersection(PROJECT_ROLES[row["id"]])
             ])
-            edited = st.data_editor(
-                catalogue, hide_index=True, num_rows="fixed", width="stretch",
-                disabled=["ID", "Project", "Level"],
-                column_config={"Cost (cr)": st.column_config.NumberColumn(
-                    "Cost (cr)", min_value=0.01, step=0.01, format="%.2f")},
-            )
-        submitted = st.form_submit_button("See my recommendation →", type="primary")
+            edited = catalogue
+            if catalogue.empty:
+                st.warning("No example project matches the selected institution types. Assign a planning role in the institution records.")
+            else:
+                edited = st.data_editor(
+                    catalogue, hide_index=True, num_rows="fixed", width="stretch",
+                    disabled=["ID", "Project", "Level"],
+                    column_config={"Cost (cr)": st.column_config.NumberColumn(
+                        "Cost (cr)", min_value=0.01, step=0.01, format="%.2f")},
+                )
+            st.caption("Costs are illustrative starting values in crore BDT. Enter locally reviewed costs for real planning. Resource reuse costs update with recorded safe stock unless you override them.")
+        costs_reviewed = st.checkbox("I have reviewed the project cost assumptions",
+                                     value=draft.get("costs_reviewed", False))
+        submitted = st.form_submit_button("See my recommendation →", type="primary",
+                                          disabled=catalogue.empty)
     _back(2)
     if submitted:
         if flexible < 0:
@@ -317,6 +393,9 @@ def _rules(services, snapshot, draft, context):
             return
         if draft["source_mode"] == "own" and not draft.get("assumptions_reviewed"):
             st.error("Review the need assumptions in the previous step before generating a recommendation.")
+            return
+        if draft["source_mode"] == "own" and not costs_reviewed:
+            st.error("Review and confirm the project costs before generating a recommendation.")
             return
         costs = {}
         for row in edited.to_dict("records"):
@@ -332,7 +411,9 @@ def _rules(services, snapshot, draft, context):
                            "college": college, "tvet": tvet, "higher": higher}
         draft["caps"] = {"higher": higher_cap}
         draft["force_replacement"] = replacement
-        draft["costs"] = {pid: amount / CRORE for pid, amount in costs.items()}
+        draft["cost_overrides"] = {pid: amount / CRORE for pid, amount in costs.items()
+                                   if amount != original_costs[pid]}
+        draft["costs_reviewed"] = costs_reviewed
         changed_costs = {pid: {"cost": amount} for pid, amount in costs.items()
                          if amount != original_costs[pid]}
         try:
@@ -344,6 +425,7 @@ def _rules(services, snapshot, draft, context):
                 caps=draft["caps"],
                 project_overrides=changed_costs,
                 force_replacement=replacement,
+                custom_projects=draft.get("custom_projects", []),
             )
         except ValueError as error:
             st.error(f"Check the planning rules: {error}")
@@ -385,7 +467,11 @@ def render(services, context):
         return
     number = st.session_state.setdefault("wizard_step", 0)
     st.progress((number + 1) / len(STEPS), text=STEPS[number])
-    st.caption(f"{snapshot['data_mode']} · {snapshot['observation_period']} · BDT crore · {snapshot['snapshot_id']}")
+    status_label = "Self-reported scenario" if draft["source_mode"] == "own" else "Fictional sample"
+    st.caption(f"{status_label} · FY {draft['fiscal_year']} · BDT crore")
+    with st.expander("Data version and source details"):
+        st.caption(f"Validated registry version: {snapshot['snapshot_id']}")
+        st.caption("Institution records, reviewed assumptions and project costs are bound to each new recommendation.")
     if number == 0:
         _budget(services, snapshot, draft, context)
     elif number == 1:

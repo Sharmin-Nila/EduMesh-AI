@@ -93,8 +93,8 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
             fail("institutions", index, pid, "education_level", "Use primary, secondary, college, tvet or higher")
         if row["planning_role"] and ROLE_LEVEL.get(row["planning_role"]) != row["education_level"]:
             fail("institutions", index, pid, "planning_role", "Planning role must match this education level")
-        if row["currency"] != "BDT":
-            fail("institutions", index, pid, "currency", "Only BDT is supported for local budgets")
+        if not re.fullmatch(r"[A-Z]{3}", row["currency"]):
+            fail("institutions", index, pid, "currency", "Use a 3-letter ISO currency code such as USD, EUR or BDT")
         if not row["verified_by"]:
             fail("institutions", index, pid, "verified_by", "Record who checked this row")
         if mode == "LIVE" and (row["data_status"] == "SIMULATED" or not row["source_id"]):
@@ -158,8 +158,9 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
             fail("research", index, pid, "institution_id", "Research row needs a higher education institution")
         row = {"institution_id": pid, "source_id": str(record.get("source_url", "")).strip(),
                "data_status": str(record.get("data_status", "")).strip().upper()}
-        if record.get("currency") != "BDT":
-            fail("research", index, pid, "currency", "Only BDT is supported")
+        res_currency = str(record.get("currency", "")).strip().upper()
+        if not re.fullmatch(r"[A-Z]{3}", res_currency):
+            fail("research", index, pid, "currency", "Use a 3-letter ISO currency code")
         try:
             row["fiscal_year"] = _year(record.get("fiscal_year"))
             row["year"] = _integer(record.get("year"))
@@ -215,9 +216,10 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
             fail("assets", index, pid, "transferable_quantity", "Unsafe or incompatible stock cannot transfer")
         assets.append(row)
 
+    periods = sorted({row.get("fiscal_year") for row in institutions if row.get("fiscal_year")})
     result = {
         "status": "INVALID" if errors else "VALID", "data_mode": "CONNECTED-SIMULATED" if mode == "SIMULATED" else "CONNECTED-OBSERVED",
-        "data_status": mode, "observation_period": "2026-27",
+        "data_status": mode, "observation_period": periods[0] if len(periods) == 1 else "MIXED" if periods else "UNKNOWN",
         "source_refs": sorted({row.get("source_id", "") for row in [*institutions, *facilities, *research, *assets]
                                if row.get("source_id")}),
         "errors": errors, "warnings": warnings, "capacity": [], "needs": [],

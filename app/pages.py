@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import streamlit as st
 
-from app import guided, plan_wizard
+from app import guided, plan_wizard, world_view
 from app.demo.portfolio_registry import demo_registry
 from app.views.intelligence import budget_history, diagnosis, efficiency, overview, registry, research_skills
 from app.views.planning import approval_impact, resources
@@ -47,7 +47,11 @@ def education(services, context):
             st.metric("Learning gap against benchmark", f"{values['LCG']:+.2f} years")
             st.caption("Historical source extract + fitted mixed-year benchmark; no causal or budget claim.")
     st.info("Different country signals call for different questions. They do not prove which local building or project to fund.")
-    global_tab, compare_tab = st.tabs(("Global evidence", "Country comparison and model checks"))
+    world_tab, global_tab, compare_tab = st.tabs(("Interactive globe", "Global evidence", "Country comparison and model checks"))
+    with world_tab:
+        st.subheader("Where are learning years lower?")
+        world_view.render_globe(services)
+        world_view.render_comparison(services, key="education_country_comparison")
     with global_tab:
         overview.render(services, context)
     with compare_tab:
@@ -141,7 +145,7 @@ def resource(services, context):
     if not _ready(context):
         _need_plan(context)
         return
-    run = context["custom_scenario"]
+    run = services.active_run()
     if not run["result"].get("verified"):
         st.warning("No verified portfolio is available for resource comparison. Adjust the planning rules.")
         return
@@ -164,8 +168,11 @@ def explain(services, context):
         _need_plan(context)
         return
     guided.explain(services, context)
+    st.subheader("Compare the wider education context")
+    st.write("Country data helps identify broad access, learning and equity patterns. The budget recommendation itself comes from your institution records, project costs and funding rules; the national data does not prove a local project will improve learning.")
+    world_view.render_comparison(services, key="result_country_comparison")
     with st.expander("Evidence, scoring rules and constraints"):
-        run = context["custom_scenario"]
+        run = services.active_run()
         st.write(f"Registry snapshot: {run['registry_snapshot_id']}")
         st.write(f"Input hash: {run['result']['input_hash']}")
         st.write("The 30-point rubric scores need, equity, resource use, readiness and evidence. It is a policy preference, not a predicted outcome.")
@@ -178,11 +185,12 @@ def review(services, context):
         _need_plan(context)
         return
     st.header("Review & Reports")
-    if not context["custom_scenario"]["result"].get("verified"):
+    if not services.active_run()["result"].get("verified"):
         st.warning("A feasible verified allocation is required before review.")
         return
-    st.write("Download the exact simulated plan and record a human review of its input version.")
-    run = context["custom_scenario"]
+    st.write("Download the exact scenario plan and record a human review of its input version.")
+    run = services.active_run()
+    st.info(f"Chosen option: {run.get('option_label', 'Recommended plan')}. The report below uses this exact portfolio.")
     st.download_button(
         "Download complete budget report",
         guided._brief(run, guided.budget_distribution(run),
