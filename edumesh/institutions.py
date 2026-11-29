@@ -9,6 +9,10 @@ from edumesh.optimizer import LEVELS
 
 
 YEAR = re.compile(r"^(\d{4})-(\d{2})$")
+ROLE_LEVEL = {
+    "rural_primary": "primary", "urban_primary": "primary",
+    "secondary": "secondary", "college": "college", "tvet": "tvet", "higher": "higher",
+}
 
 
 def _integer(value, *, optional=False):
@@ -57,8 +61,8 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
     if not isinstance(tables, dict):
         raise ValueError("Registry must contain named tables")
     errors, warnings = [], []
-    institutions, facilities, research = [], [], []
-    ids, facility_ids = set(), set()
+    institutions, facilities, research, assets = [], [], [], []
+    ids, facility_ids, asset_ids = set(), set(), set()
 
     def fail(table, row_number, institution_id, field, message):
         errors.append({"table": table, "row": row_number, "institution_id": institution_id,
@@ -79,6 +83,7 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
                "institution_type": str(record.get("institution_type", "")).strip().lower(),
                "currency": str(record.get("currency", "")).strip().upper(),
                "source_id": str(record.get("source_id", "")).strip(),
+               "planning_role": str(record.get("planning_role", "")).strip().lower(),
                "verified_by": str(record.get("verified_by", "")).strip(),
                "data_status": str(record.get("data_status", "")).strip().upper()}
         for field in ("name", "country_code", "district_code", "institution_type"):
@@ -86,6 +91,8 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
                 fail("institutions", index, pid, field, "This field is required")
         if row["education_level"] not in LEVELS:
             fail("institutions", index, pid, "education_level", "Use primary, secondary, college, tvet or higher")
+        if row["planning_role"] and ROLE_LEVEL.get(row["planning_role"]) != row["education_level"]:
+            fail("institutions", index, pid, "planning_role", "Planning role must match this education level")
         if row["currency"] != "BDT":
             fail("institutions", index, pid, "currency", "Only BDT is supported for local budgets")
         if not row["verified_by"]:
@@ -170,10 +177,48 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
             fail("research", index, pid, "researchers_fte", str(error))
         research.append(row)
 
+    for index, record in enumerate(tables.get("assets", []), start=2):
+        aid = str(record.get("asset_id", "")).strip()
+        pid = str(record.get("institution_id", "")).strip()
+        if not aid or aid in asset_ids:
+            fail("assets", index, pid, "asset_id", "Asset ID is missing or duplicated")
+        asset_ids.add(aid)
+        if pid not in known_ids:
+            fail("assets", index, pid, "institution_id", "Unknown institution")
+        row = {"asset_id": aid, "institution_id": pid,
+               "asset_type": str(record.get("asset_type", "")).strip().lower(),
+               "source_id": str(record.get("source_id", "")).strip()}
+        if not row["asset_type"]:
+            fail("assets", index, pid, "asset_type", "Asset type is required")
+        if not row["source_id"]:
+            fail("assets", index, pid, "source_id", "Asset source is required")
+        try:
+            row["period"] = _year(record.get("period"))
+            if pid in institution_periods and row["period"] != institution_periods[pid]:
+                fail("assets", index, pid, "period", "Asset period differs from institution fiscal year")
+        except ValueError as error:
+            fail("assets", index, pid, "period", str(error))
+        for field in ("quantity", "transferable_quantity"):
+            try:
+                row[field] = _integer(record.get(field))
+            except ValueError as error:
+                fail("assets", index, pid, field, str(error))
+        for field in ("safe", "compatible"):
+            try:
+                row[field] = _boolean(record.get(field))
+            except ValueError as error:
+                fail("assets", index, pid, field, str(error))
+        if (isinstance(row.get("quantity"), int) and isinstance(row.get("transferable_quantity"), int)
+                and row["transferable_quantity"] > row["quantity"]):
+            fail("assets", index, pid, "transferable_quantity", "Transferable stock exceeds total stock")
+        if row.get("transferable_quantity", 0) and (row.get("safe") is False or row.get("compatible") is False):
+            fail("assets", index, pid, "transferable_quantity", "Unsafe or incompatible stock cannot transfer")
+        assets.append(row)
+
     result = {
         "status": "INVALID" if errors else "VALID", "data_mode": "CONNECTED-SIMULATED" if mode == "SIMULATED" else "CONNECTED-OBSERVED",
         "data_status": mode, "observation_period": "2026-27",
-        "source_refs": sorted({row.get("source_id", "") for row in [*institutions, *facilities, *research]
+        "source_refs": sorted({row.get("source_id", "") for row in [*institutions, *facilities, *research, *assets]
                                if row.get("source_id")}),
         "errors": errors, "warnings": warnings, "capacity": [], "needs": [],
         "snapshot_id": None, "records": None,
@@ -213,7 +258,8 @@ def validate_registry(tables, *, mode="SIMULATED", budget_salary_bdt=None):
         result["warnings"].append("Simulated institution records; no real facility is verified by this demo.")
     if any(row["school_age_demand"] is None for row in institutions):
         result["warnings"].append("Some institutions lack demand; their capacity status is UNKNOWN.")
-    normalized = {"institutions": institutions, "facilities": facilities, "research": research}
+    normalized = {"institutions": institutions, "facilities": facilities,
+                  "research": research, "assets": assets}
     fingerprint = hashlib.sha256(json.dumps({"mode": mode, "records": normalized},
                                             sort_keys=True, default=str).encode()).hexdigest()
     result["snapshot_id"] = "SNAP-" + fingerprint[:12].upper()

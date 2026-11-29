@@ -17,6 +17,7 @@ TABLES = {
     "institutions": "Institutions",
     "facilities": "Facilities and labs",
     "research": "Research",
+    "assets": "Reusable assets",
 }
 
 CURRENT = "registry_current"  # latest table contents, kept across screens
@@ -119,6 +120,12 @@ def _table_input(name, columns):
         config["locked_salary"] = st.column_config.TextColumn(
             "locked_salary (BDT)",
             help="Annual amount in whole BDT. 1 crore = 10,000,000 BDT.",
+        )
+    if "planning_role" in columns:
+        config["planning_role"] = st.column_config.SelectboxColumn(
+            "planning_role",
+            help="Assign the institution's budget-planning role. Primary schools use rural_primary or urban_primary.",
+            options=["", "rural_primary", "urban_primary", "secondary", "college", "tvet", "higher"],
         )
     edited = st.data_editor(
         pd.DataFrame(st.session_state[BASE][name], columns=columns, dtype="str"),
@@ -249,6 +256,9 @@ def render(services, context):
             _table_input(name, columns[name])
 
     records = st.session_state[CURRENT]
+    if context.get("validated_records") is not None and records != context["validated_records"]:
+        context["registry_draft_changed"] = True
+        context["plan_stale"] = True
     saved = st.session_state.get(RESULT)
     if saved is not None and saved["records"] != records:
         context["run_id"] = None

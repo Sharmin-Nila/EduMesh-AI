@@ -9,8 +9,8 @@ def render(services, context):
     current = data[scenario]
     result = current["result"]
     st.subheader("Draft review")
-    st.caption("Verified solver result · fictional V4 planning scope")
-    reviewer = st.text_input("Reviewer")
+    st.caption("Verified solver result · simulated institution snapshot")
+    reviewer = st.text_input("Reviewer label (demo only; avoid personal names)")
     reason = st.text_area("Review reason")
     selected = set(result["selected"] or ())
     names = [p["name"] for p in current["projects"] if p["id"] in selected]
@@ -19,6 +19,7 @@ def render(services, context):
         f"Scenario: {scenario}",
         f"Solver status: {result['status']}",
         f"Input hash: {result['input_hash']}",
+        f"Registry snapshot: {current.get('registry_snapshot_id', 'reference example')}",
         f"Allocated: {crore(result['spent'])}",
         f"Protected salary: {crore(result['salary'])}",
         f"Unallocated: {crore(result['unallocated'])}",
@@ -52,12 +53,12 @@ def render(services, context):
         st.info("No reviews recorded yet.")
 
     st.subheader("SDG 12 plan and actuals")
-    reuse = data["reuse"]
+    reuse = current["reuse"]
     supplied = reuse["transferred"] + reuse["purchased"]
     planned = [
-        ("Readers supplied", f"{supplied} of {reuse['required']}"),
+        ("Readers supplied", f"{supplied} of {reuse['demand']}"),
         ("Readers reused", str(reuse["transferred"])),
-        ("Material cost", f"BDT {reuse['reuse_bdt']:,}"),
+        ("Material cost", f"BDT {reuse['material_cost_bdt']:,}"),
     ] if "A11" in selected else []
     if planned:
         st.table([{"Measure": measure, "Planned": value, "Observed": "Unavailable"}

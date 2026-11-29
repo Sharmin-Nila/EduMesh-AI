@@ -81,15 +81,18 @@ def candidate_set(inputs):
             "asset_units": asset_units or {}, "data_status": "SIMULATED",
         })
 
-    rgap = shortfall(data["rural_seats"], data["rural_demand"])
-    ugap = shortfall(data["urban_seats"], data["urban_demand"])
-    add("A01", "primary", "safety", 3, int(data["safety_defect"]),
+    rgap = (shortfall(data["rural_seats"], data["rural_demand"])
+            if data["rural_seats"] is not None and data["rural_demand"] is not None else None)
+    ugap = (shortfall(data["urban_seats"], data["urban_demand"])
+            if data["urban_seats"] is not None and data["urban_demand"] is not None else None)
+    add("A01", "primary", "safety", 3, int(data["safety_defect"] or False),
         (6, 5, 5, 4), "inspected safety defect")
-    add("A02", "primary", "construction", 4, min(Fraction(1), rgap / Fraction(3, 10)),
+    add("A02", "primary", "construction", 4,
+        min(Fraction(1), rgap / Fraction(3, 10)) if rgap is not None else 0,
         (6, 1, 4, 3), "verified rural seat gap; feasible alternatives checked")
     add("A03", "primary", "teacher_support", 3, shortfall(data["primary_proficiency"], 70),
         (5, 5, 4, 3), "foundational proficiency gap")
-    add("A04", "secondary", "repair", 2, int(data["secondary_lab_repair"]),
+    add("A04", "secondary", "repair", 2, int(data["secondary_lab_repair"] or False),
         (5, 5, 4, 3), "inspected repairable lab")
     add("A05", "secondary", "practical", 4,
         shortfall(Fraction(*data["secondary_practical"]), Fraction(4, 5)),
@@ -102,7 +105,8 @@ def candidate_set(inputs):
         shortfall(Fraction(*data["college_practical"]), Fraction(4, 5)),
         (4, 5, 4, 3), "practical delivery gap")
     add("A09", "higher", "research", 4,
-        shortfall(Fraction(data["research_spend"], data["university_spend"]), Fraction(8, 100)),
+        shortfall(Fraction(data["research_spend"], data["university_spend"]), Fraction(8, 100))
+        if data["research_spend"] is not None and data["university_spend"] else 0,
         (3, 4, 5, 4), "reviewed research opportunity and fictional funding target",
         ready=data["research_ready"])
     add("A10", "higher", "industry", 2,
@@ -110,7 +114,7 @@ def candidate_set(inputs):
         (3, 4, 5, 4), "verified partner and joint-project gap",
         ready=data["industry_partner_ready"])
     bundle = cost_resource_bundle(
-        demand=400, transferable=data["stock"], transfer_cost_bdt=200,
+        demand=400, transferable=data["stock"] or 0, transfer_cost_bdt=200,
         new_cost_bdt=1000, other_cost_bdt=9_600_000,
     )
     add("A11", "secondary", "sdg12", Decimal(bundle["total_project_cost_bdt"]) / CRORE,
@@ -118,12 +122,13 @@ def candidate_set(inputs):
         (4, min(5, -(-5 * bundle["transferred"] // 250)), 4, 3),
         "teacher-reviewed sustainability pack and compatible surplus",
         asset_units={"readers": bundle["transferred"]})
-    add("A12", "primary", "construction", 8, min(Fraction(1), ugap / Fraction(3, 10)),
+    add("A12", "primary", "construction", 8,
+        min(Fraction(1), ugap / Fraction(3, 10)) if ugap is not None else 0,
         (5, 1, 4, 3), "verified urban seat gap; feasible alternatives checked")
     add("A13", "tvet", "practical", 2,
         shortfall(Fraction(*data["tvet_practical"]), Fraction(4, 5)),
         (5, 5, 4, 3), "TVET practical delivery gap")
-    add("A14", "secondary", "replacement", 6, int(data["secondary_lab_repair"]),
+    add("A14", "secondary", "replacement", 6, int(data["secondary_lab_repair"] or False),
         (5, 0, 4, 3), "alternative certified lab restoration; conflicts with repair")
     return rows, bundle
 
@@ -159,7 +164,7 @@ def demo_problem(inputs=None, *, total_crore=100, floors=None, caps=None,
         "required": ["A01"] if data["safety_defect"] else [],
         "any_of": [["A05", ["A04", "A14"]], ["A08", ["A07"]], ["A10", ["A09"]]],
         "conflicts": [["A04", "A14"]],
-        "stock_cap": {"readers": data["stock"]},
+        "stock_cap": {"readers": data["stock"] or 0},
         "funds": {"UNRESTRICTED": max(0, budget["total"] - budget["salary"]
                   - budget["protected"] - budget["commitments"] - budget["reserve"])}
     }

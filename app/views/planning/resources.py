@@ -3,16 +3,33 @@ import streamlit as st
 
 def render(services, context):
     data = services.planning_fixture()
-    bundle = data[context["planning_preview_scenario"]]["reuse"]
+    current = data[context["planning_preview_scenario"]]
+    bundle = current["reuse"]
     reuse = dict(data["reuse"])
-    reuse.update(required=bundle["demand"], surplus=data[context["planning_preview_scenario"]]["stock"],
+    reuse.update(required=bundle["demand"], surplus=current["stock"],
                  transferred=bundle["transferred"], purchased=bundle["purchased"],
                  reuse_bdt=bundle["material_cost_bdt"], new_bdt=bundle["all_new_material_cost_bdt"])
+    if run := context.get("custom_scenario"):
+        if snapshot_id := run.get("registry_snapshot_id"):
+            snapshot = context.get("validated_snapshots", {}).get(snapshot_id)
+            if snapshot:
+                institutions = {row["institution_id"]: row["name"] for row in snapshot["records"]["institutions"]}
+                readers = [row for row in snapshot["records"].get("assets", [])
+                           if row["asset_type"] == "reader" and row["safe"]
+                           and row["compatible"] and row["transferable_quantity"] > 0
+                           and row["institution_id"] in run["selected_institution_ids"]]
+                reuse["source"] = (
+                    ", ".join(sorted({institutions[row["institution_id"]] for row in readers}))
+                    if bundle["transferred"] else "No transfer in this scenario"
+                )
+                reuse["recipient"] = "Selected secondary institutions"
+                reuse["condition"] = "Inspected stock" if readers else "No transferable inventory"
+                reuse["compatibility"] = "Compatible" if readers else "UNKNOWN"
     st.subheader("Reusable sustainability readers")
     supplied = reuse["transferred"] + reuse["purchased"]
     demand, stock, unmet = st.columns(3)
     demand.metric("Readers required", reuse["required"])
-    stock.metric("Compatible surplus", reuse["surplus"])
+    stock.metric("Compatible surplus", reuse["surplus"] if reuse["surplus"] is not None else "UNKNOWN")
     unmet.metric("Unmet demand", max(0, reuse["required"] - supplied))
 
     st.subheader("Stock and delivery")
@@ -32,7 +49,7 @@ def render(services, context):
             "Condition and compatibility": "New · Matching edition",
         },
     ])
-    st.caption("This reference case contains no repairable readers; stock is compatible and transfer costs are included.")
+    st.caption("Transferable quantity comes from the selected registry assets. Repairable readers have no quantity or cost record in this example.")
 
     st.subheader("Cost comparison")
     reuse_cost, new_cost, savings = st.columns(3)
@@ -42,7 +59,7 @@ def render(services, context):
         savings.metric("Modelled material cost avoided", f"BDT {reuse['new_bdt'] - reuse['reuse_bdt']:,}")
         st.caption(
             f"Both options supply {reuse['required']} readers. "
-            "The difference is already reflected in the reference cost of project A11."
+            "The difference is already included once in the cost of project A11."
         )
         st.bar_chart(
             {"Option": ["Transfer + purchase", "Buy all new"],

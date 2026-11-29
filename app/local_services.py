@@ -5,6 +5,7 @@ from functools import lru_cache
 
 from app.demo import data as displays
 from app.demo import registry
+from app.demo.portfolio_registry import demo_registry
 from app.services import PLANNING_FIXTURE
 from edumesh.data import challenge_frames, data_inventory
 from edumesh.diagnose import country_profile as historical_profile, fit_lcg
@@ -12,6 +13,7 @@ from edumesh.forecast import backtest_forecast
 from edumesh.institutions import validate_registry
 from edumesh.metrics import institution_metrics, research_metrics
 from edumesh.scenarios import run_scenario
+from edumesh.registry_planning import run_registry_plan
 from edumesh.explain import explain_project
 from edumesh.audit import record_review, review_history
 
@@ -47,6 +49,7 @@ def _as_view(run):
             "demand": run["inputs"]["rural_demand"],
             "projects": deepcopy(run["problem"]["projects"]), "result": result,
             "input_hash": result["input_hash"], "reuse": deepcopy(run["resource_bundle"]),
+            "registry_snapshot_id": run.get("registry_snapshot_id"),
             "stock": run["inputs"]["stock"],
             "floors": {level: amount / 10_000_000 for level, amount in run["problem"]["floors"].items()},
             "caps": {level: amount / 10_000_000 for level, amount in run["problem"]["caps"].items()}}
@@ -122,10 +125,87 @@ class LocalServices:
         return deepcopy(registry.COLUMNS)
 
     def validate_registry(self, records):
-        result = validate_registry(records, budget_salary_bdt=550_000_000)
+        result = validate_registry(records)
         if result["status"] == "VALID":
+            if self.context.get("snapshot_id") != result["snapshot_id"]:
+                self.context.pop("custom_scenario", None)
+                self.context["planning_preview_scenario"] = "baseline"
+                self.context["plan_stale"] = True
             self.context.setdefault("validated_snapshots", {})[result["snapshot_id"]] = result
+            self.context["validated_records"] = deepcopy(records)
         return result
+
+    def ensure_demo_registry(self):
+        snapshot_id = self.context.get("snapshot_id")
+        existing = self.context.get("validated_snapshots", {}).get(snapshot_id)
+        if existing is not None:
+            records = existing.get("records") or {}
+            institutions = records.get("institutions") or []
+            if (institutions and all("planning_role" in row and "source_id" in row
+                                     for row in institutions)
+                    and "assets" in records):
+                return existing
+            # Streamlit keeps session_state across a source reload. Snapshots
+            # produced by the earlier registry schema cannot be used by this
+            # optimizer, even when their old ID is still in the session.
+            self.context["legacy_registry_backup"] = deepcopy(
+                self.context.get("validated_records") or records)
+            self.context["registry_upgrade_notice"] = (
+                "The registry format changed during this session. The bundled "
+                "simulated portfolio was reloaded; validate any previous edits again."
+            )
+            self.context["registry_editor_refresh_required"] = True
+            self.context["wizard_reset_required"] = True
+            self.context["registry_draft_changed"] = False
+            self.context["plan_stale"] = True
+            self.context["run_id"] = None
+            self.context["planning_preview_scenario"] = "baseline"
+            self.context.pop("custom_scenario", None)
+            self.context.pop("comparison_run", None)
+        tables = demo_registry()
+        result = validate_registry(tables, budget_salary_bdt=550_000_000)
+        if result["status"] != "VALID":
+            raise RuntimeError("The bundled demo registry did not validate")
+        self.context.setdefault("validated_snapshots", {})[result["snapshot_id"]] = result
+        self.context["snapshot_id"] = result["snapshot_id"]
+        self.context["demo_registry_loaded"] = True
+        self.context["validated_records"] = tables
+        return result
+
+    def reset_demo_registry(self):
+        """Start a fresh, complete reference scope after an explicit UI action."""
+        self.context["snapshot_id"] = None
+        self.context.pop("custom_scenario", None)
+        self.context.pop("comparison_run", None)
+        self.context["plan_stale"] = True
+        self.context["run_id"] = None
+        self.context["planning_preview_scenario"] = "baseline"
+        self.context["wizard_reset_required"] = True
+        return self.ensure_demo_registry()
+
+    def solve_registry_plan(self, *, selected_ids, total_crore, protected_crore,
+                            commitments_crore, reserve_crore, supplemental_inputs,
+                            floors, caps, project_overrides=None, force_replacement=False):
+        snapshot = self._snapshot(self.context.get("snapshot_id"))
+        run = run_registry_plan(
+            snapshot, selected_ids, total_crore=total_crore,
+            protected_crore=protected_crore, commitments_crore=commitments_crore,
+            reserve_crore=reserve_crore, supplemental_inputs=supplemental_inputs,
+            floors=floors, caps=caps, project_overrides=project_overrides,
+            force_replacement=force_replacement,
+        )
+        previous = self.context.get("custom_scenario")
+        if (previous and previous.get("registry_snapshot_id") == run["registry_snapshot_id"]
+                and previous.get("selected_institution_ids") == run["selected_institution_ids"]
+                and previous["result"].get("verified")):
+            self.context["comparison_run"] = previous
+        else:
+            self.context.pop("comparison_run", None)
+        self.context["custom_scenario"] = run
+        self.context["planning_preview_scenario"] = "custom"
+        self.context["plan_stale"] = False
+        self.context["run_id"] = run["result"]["input_hash"][:12]
+        return run
 
     def _snapshot(self, snapshot_id):
         try:
@@ -244,7 +324,8 @@ class LocalServices:
         run = self._run_for(scenario)
         return record_review(problem=run["problem"], result=run["result"],
                              force=run["force"], exclude=run["exclude"],
-                             snapshot_id="SIMULATED-V4-REFERENCE", reviewer=reviewer, reason=reason)
+                             snapshot_id=run.get("registry_snapshot_id", "SIMULATED-V4-REFERENCE"),
+                             reviewer=reviewer, reason=reason)
 
     def review_history(self):
         return review_history()

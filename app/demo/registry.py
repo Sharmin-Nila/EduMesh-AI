@@ -9,7 +9,7 @@ COLUMNS = {
     "institutions": (
         "institution_id,name,country_code,district_code,education_level,"
         "institution_type,fiscal_year,enrolment,capacity,school_age_demand,"
-        "teacher_fte,locked_salary,currency,verified_by,data_status"
+        "teacher_fte,locked_salary,currency,verified_by,data_status,planning_role,source_id"
     ).split(","),
     "facilities": (
         "facility_id,institution_id,period,facility_type,safety_status,functional,"
@@ -22,6 +22,10 @@ COLUMNS = {
         "research_grants,projects_completed,phd_students,industry_funded_rd,"
         "source_url,data_status"
     ).split(","),
+    "assets": (
+        "asset_id,institution_id,period,asset_type,quantity,transferable_quantity,"
+        "safe,compatible,source_id"
+    ).split(","),
 }
 
 
@@ -32,10 +36,10 @@ def _rows(table, *lines):
 _BASE = {
     "institutions": _rows(
         "institutions",
-        "DEMO-P01,Demo Rural Primary School,BGD,DEMO-RURAL,primary,school,2026-27,700,700,1000,25,80000000,BDT,demo,SIMULATED",
-        "DEMO-S01,Demo Secondary School,BGD,DEMO-URBAN,secondary,school,2026-27,500,500,520,20,30000000,BDT,demo,SIMULATED",
-        "DEMO-T01,Demo Technical Institute,BGD,DEMO-RURAL,tvet,institute,2026-27,300,320,,15,25000000,BDT,demo,SIMULATED",
-        "DEMO-U01,Demo University,BGD,DEMO-URBAN,higher,university,2026-27,4000,4500,4200,200,150000000,BDT,demo,SIMULATED",
+        "DEMO-P01,Demo Rural Primary School,BGD,DEMO-RURAL,primary,school,2026-27,700,700,1000,25,80000000,BDT,demo,SIMULATED,rural_primary,DEMO-REGISTRY-01",
+        "DEMO-S01,Demo Secondary School,BGD,DEMO-URBAN,secondary,school,2026-27,500,500,520,20,30000000,BDT,demo,SIMULATED,secondary,DEMO-REGISTRY-01",
+        "DEMO-T01,Demo Technical Institute,BGD,DEMO-RURAL,tvet,institute,2026-27,300,320,,15,25000000,BDT,demo,SIMULATED,tvet,DEMO-REGISTRY-01",
+        "DEMO-U01,Demo University,BGD,DEMO-URBAN,higher,university,2026-27,4000,4500,4200,200,150000000,BDT,demo,SIMULATED,higher,DEMO-REGISTRY-01",
     ),
     "facilities": _rows(
         "facilities",
@@ -45,6 +49,7 @@ _BASE = {
         "research",
         "DEMO-U01,BGD,2026,2026-27,30000000,20000000,400000000,BDT,50,20,10,15,5000000,DEMO-RESEARCH-01,SIMULATED",
     ),
+    "assets": [],
 }
 
 

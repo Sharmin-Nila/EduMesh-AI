@@ -32,7 +32,9 @@ The project links **SDG 4** (quality education) with **SDG 12** (responsible con
 
 ## Current repository status
 
-The Streamlit app follows four steps: **Start here → Plan inputs → Budget distribution → Explain choices**. Detailed evidence and the institution registry are under **Data & methods**. The four challenge CSVs are normalized with missing values preserved; historical learning and forecast models are backtested. Planning inputs and project evidence come from the **fictional V4 reference case**; changing budget amounts, needs, funding rules or optional project costs runs a fresh solve. The sample registry is a partial illustration and its payroll does not reconcile to that portfolio, so it cannot serve as a live planning scope. Budget-to-learning, infrastructure-return, research-productivity and peer DEA models remain unavailable until comparable verified data exist. A human review log does not grant financial approval.
+The Streamlit app has ten pages: **Home, Education Intelligence, Institution Intelligence, Investment Intelligence, Plan a Budget, Recommended Allocation, Resource Optimization, Explain & Compare, Review & Reports, and Data & Methodology**. A four-step budget wizard guides the main decision. It starts with a complete six-institution **simulated** registry, so no upload is required for a demo. Selecting institutions sends their recorded salaries, demand, safe capacity, facility inspections, research spending, and reusable stock directly into the optimizer. Editing and validating the registry creates a new snapshot and requires a new solve. Missing evidence remains unknown and blocks the affected recommendation.
+
+The four challenge CSVs are normalized with missing values preserved; historical learning and forecast models are backtested. The 14-project catalogue, learning and practical-delivery assumptions, and policy weights are still **simulated V4 reference inputs**, never observed local outcomes. Budget-to-learning, infrastructure-return, research-productivity and peer DEA models remain unavailable until comparable verified data exist. A human review log does not grant financial approval.
 
 ### Run the app
 
@@ -44,14 +46,15 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app/Home.py
 ```
 
-Open the local URL printed by Streamlit. Follow the four guided screens to calculate a plan and see the **entire budget**: protected salary, other protected costs, commitments, reserve, selected projects and the unallocated balance. The distribution table and chart always reconcile to the entered total. For registry checks, use **Data & methods → Institution registry**. The local review log is stored under ignored `data/local_private/`.
+Open the local URL printed by Streamlit. Use **Plan a Budget** to enter the total, other protected costs, commitments and reserve; choose institutions; review needs; then set funding rules and generate a plan. **Recommended Allocation** shows the entire budget: selected-institution salary, other protected costs, commitments, reserve, selected projects and unallocated balance. The distribution reconciles to the entered total. Edit or upload records under **Institution Intelligence → Edit or upload registry**, then validate them to create a new snapshot. The local review log is stored under ignored `data/local_private/`.
 
 ### Suggested two-minute demonstration
 
-1. On **Start here**, state the problem: national patterns are context, while local capacity and learning needs drive project eligibility.
-2. On **Budget distribution**, show the reference 100 crore: 55 salary + 10 other protected + 0 commitments + 5 reserve + 28.98 selected projects + 1.02 unallocated.
-3. On **Plan inputs**, raise rural safe seats from 700 to 1,050 and calculate again. Rural expansion is no longer eligible; the solver allocates 27.98 crore and leaves 2.02 crore unallocated.
-4. On **Explain choices**, inspect a project and its re-solved alternative. Policy points describe the stated rubric, not predicted learning gains.
+1. On **Home**, state the problem: historical national patterns are context, while local records determine salary protection and project eligibility.
+2. On **Plan a Budget**, complete the four steps without uploading a file. Select the six demo institutions and generate a recommendation.
+3. On **Recommended Allocation**, show the reference 100 crore: 55 salary + 10 other protected + 0 commitments + 5 reserve + 28.98 selected projects + 1.02 unallocated.
+4. On **Institution Intelligence**, change `DEMO-P01` safe seats from 700 to 1,050 and validate the edited registry. Generate a new plan. Rural expansion becomes ineligible; selected projects total 27.98 crore and 2.02 crore remains unallocated.
+5. On **Explain & Compare**, inspect the reasons, input version and re-solved alternative. Policy points describe the stated rubric, not predicted learning gains. On **Review & Reports**, download the exact simulated budget report.
 
 The backend also runs without Streamlit:
 

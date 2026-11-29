@@ -8,7 +8,10 @@ import streamlit as st
 from app.plan_presentation import (
     CRORE, budget_distribution, category_distribution, level_distribution, selected_projects,
 )
-from edumesh.demo import BASE
+from edumesh.demo import BASE, CAPS_CRORE, FLOORS_CRORE
+from app.ui import hero
+from app.demo.portfolio_registry import demo_registry
+from app.views.intelligence import registry as registry_view
 
 
 def _cr(amount):
@@ -30,49 +33,56 @@ def _story_card(title, body):
 
 
 def start(services, context):
-    run = services.current_plan("baseline")
-    improved = services.current_plan("capacity")
-    result = run["result"]
-    st.caption("THE DECISION IN ONE MINUTE")
-    st.header("Where should the next education budget go?")
-    st.write(
-        "A national indicator can show a learning problem, but it cannot tell us whether "
-        "a particular school needs more seats, better teaching, or a usable lab. "
-        "EduMesh turns local needs and protected costs into a plan people can inspect."
+    services.ensure_demo_registry()
+    hero(
+        "Education planning · Bangladesh",
+        "Make every education investment count.",
+        "Enter a budget and the institutions it serves. EduMesh recommends a feasible mix "
+        "of example investments, shows the complete distribution, and explains each choice.",
     )
-    columns = st.columns(4)
-    for column, title, body in zip(columns,
-        ("1 · Check needs", "2 · Protect costs", "3 · Choose projects", "4 · Explain the choice"),
-        ("Enter demand, safe seats, learning and resource evidence.",
-         "Keep salary and other commitments outside project funds.",
-         "Solve within funding rules and available resources.",
-         "Show every budget line and what changes in another scenario.")):
+    action, sample, evidence = st.columns(3)
+    if action.button("Build my budget plan →", type="primary", use_container_width=True):
+        context["navigate_to"] = "Plan a Budget"
+        st.rerun()
+    if sample.button("See a sample recommendation", use_container_width=True):
+        snapshot = services.reset_demo_registry()
+        registry_view.load_draft(demo_registry())
+        context["registry_draft_changed"] = False
+        context["registry_editor_refresh_required"] = False
+        services.solve_registry_plan(
+            selected_ids=[row["institution_id"] for row in snapshot["records"]["institutions"]],
+            total_crore=100, protected_crore=10, commitments_crore=0,
+            reserve_crore=5, supplemental_inputs={}, floors=FLOORS_CRORE,
+            caps=CAPS_CRORE,
+        )
+        context["navigate_to"] = "Recommended Allocation"
+        st.rerun()
+    if evidence.button("Explore education data", use_container_width=True):
+        context["navigate_to"] = "Education Intelligence"
+        st.rerun()
+    if context.get("custom_scenario") and not context.get("plan_stale"):
+        st.success("A recommendation is ready. Continue to the allocation or review your inputs.")
+
+    st.subheader("A clear path from facts to a decision")
+    for column, title, body in zip(
+        st.columns(3),
+        ("1  Set the budget", "2  Choose institutions", "3  Review the recommendation"),
+        ("Protect salaries and commitments before allocating project funds.",
+         "Use the sample or enter your own Bangladesh institution records.",
+         "See the entire budget, funded and deferred actions, reasons, and alternatives."),
+    ):
         with column:
             _story_card(title, body)
-
-    st.subheader("A worked example")
-    st.caption("Fictional V4 reference scope · 2026–27 · crore BDT")
-    total, salary, funds, allocated = st.columns(4)
-    total.metric("Total budget", _cr(run["problem"]["budget"]["total"]))
-    salary.metric("Salary protected", _cr(result["salary"]))
-    funds.metric("Funds for projects", _cr(result["flexible"]))
-    allocated.metric("Projects selected", _cr(result["spent"]))
-    st.info(
-        "The rural example needs 1,000 places and has 700 safe seats: a gap of 300. "
-        "When safe seats rise to 1,050, expansion is no longer eligible and the portfolio is recalculated."
-    )
-    st.table([
-        {"Scenario": "700 rural safe seats", "Seat gap": 300,
-         "Rural expansion": "Selected", "Project spending": _cr(result["spent"])},
-        {"Scenario": "1,050 rural safe seats", "Seat gap": 0,
-         "Rural expansion": "Not eligible", "Project spending": _cr(improved["result"]["spent"])},
-    ])
-    st.button("Enter a plan →", type="primary", on_click=_next,
-              args=(context, "Plan inputs"))
-    st.caption(
-        "This is a decision-support demonstration. The sample institution registry does not "
-        "cover the reference budget; no simulated result approves public spending."
-    )
+    st.caption("Demo records and candidate project costs are illustrative. This is scenario planning, not a forecast of learning gains or spending approval.")
+    with st.expander("Why local records matter · historical context"):
+        bangladesh = services.country_profile("BGD")
+        niger = services.country_profile("NER")
+        b, n = st.columns(2)
+        b.metric("Bangladesh · learning-adjusted years (2020)",
+                 f"{next(m for m in bangladesh['metrics'] if m['metric_id'] == 'LAYS')['value']:.2f}")
+        n.metric("Niger · learning-adjusted years (2020)",
+                 f"{next(m for m in niger['metrics'] if m['metric_id'] == 'LAYS')['value']:.2f}")
+        st.write("These historical national measures flag questions to investigate. They cannot identify a local building or predict the effect of a budget choice.")
 
 
 def _number(label, value, *, help_text=None, step=1.0, maximum=None):
@@ -291,6 +301,8 @@ def _brief(run, lines, levels, projects):
         "",
         "**Scope:** fictional V4 reference case, 2026–27, BDT. Human review is required.",
         f"**Input hash:** `{result['input_hash']}`",
+        f"**Registry snapshot:** `{run.get('registry_snapshot_id', 'reference example')}`",
+        f"**Selected institutions:** {', '.join(run.get('selected_institution_ids', [])) or 'reference case'}",
         f"**Solver:** {result['status']}; independent constraint check: {'passed' if result['verified'] else 'failed'}.",
         "",
         "## Complete budget distribution",
@@ -314,6 +326,8 @@ def _brief(run, lines, levels, projects):
                 for row in projects)
     rows.extend(["", f"**Total policy points:** {result['points']}.",
                  "Policy points are priority rubric scores, not predicted learning gains.",
+                 "Salary, safe seats, facility inspection, research spending and reader stock came from the selected simulated registry where available.",
+                 "Supplemental learning and readiness values are simulated officer inputs.",
                  "This simulated allocation does not authorize spending."])
     return "\n".join(rows) + "\n"
 
@@ -322,15 +336,16 @@ def distribution(services, context):
     run = _current(services, context)
     result = run["result"]
     is_reference = context.get("planning_preview_scenario", "baseline") == "baseline"
-    st.caption("STEP 2 OF 3 · THE FULL BUDGET")
+    st.caption("RECOMMENDED ALLOCATION · REGISTRY-LINKED SIMULATED PLAN")
     st.header("See where the complete budget goes")
-    st.caption("Reference case" if is_reference else "Your recalculated fictional scenario")
+    st.caption("Reference case" if is_reference else
+               f"Selected institutions: {len(run.get('selected_institution_ids', []))} · snapshot {run.get('registry_snapshot_id', 'unknown')}")
     if result["selected"] is None or not result.get("verified"):
         if result["status"] == "PROTECTED_BUDGET_SHORTFALL":
             st.error(f"Protected costs exceed the total by {_cr(result['shortfall'])}. No projects can be funded.")
         else:
             st.error(f"No valid allocation meets the entered rules ({result['status']}). Adjust the budget or funding rules.")
-        st.button("Edit inputs", on_click=_next, args=(context, "Plan inputs"))
+        st.button("Edit inputs", on_click=_next, args=(context, "Plan a Budget"))
         return
     _summary(run)
     lines = budget_distribution(run)
@@ -357,34 +372,38 @@ def distribution(services, context):
     st.download_button("Download one-page plan summary", _brief(run, lines, by_level, projects),
                        file_name="edumesh-plan-summary.md", mime="text/markdown")
     left, right = st.columns(2)
-    left.button("Change inputs", on_click=_next, args=(context, "Plan inputs"))
+    left.button("Change inputs", on_click=_next, args=(context, "Plan a Budget"))
     right.button("Explain the choices →", type="primary", on_click=_next,
-                 args=(context, "Explain choices"))
+                 args=(context, "Explain & Compare"))
 
 
 def explain(services, context):
     run = _current(services, context)
     result = run["result"]
-    st.caption("STEP 3 OF 3 · EXPLAIN AND COMPARE")
+    st.caption("EXPLAIN & COMPARE · EXACT CURRENT INPUTS")
     st.header("Why did this portfolio change?")
     if result["selected"] is None or not result.get("verified"):
         st.warning("A feasible verified allocation is needed for a trade-off explanation.")
-        st.button("Edit inputs", on_click=_next, args=(context, "Plan inputs"))
+        st.button("Edit inputs", on_click=_next, args=(context, "Plan a Budget"))
         return
-    baseline = services.current_plan("baseline")
-    before, after = set(baseline["result"]["selected"]), set(result["selected"])
+    previous = context.get("comparison_run")
+    comparable = (previous and previous.get("registry_snapshot_id") == run.get("registry_snapshot_id")
+                  and previous.get("selected_institution_ids") == run.get("selected_institution_ids")
+                  and previous["result"].get("verified"))
     names = {row["id"]: row["name"] for row in run["problem"]["projects"]}
-    if context.get("planning_preview_scenario") == "baseline":
-        st.info("This is the reference allocation. Change an input to see what moves.")
-    else:
+    if comparable:
+        before, after = set(previous["result"]["selected"]), set(result["selected"])
         a, b, c = st.columns(3)
-        a.metric("Policy points", result["points"], delta=result["points"] - baseline["result"]["points"])
+        a.metric("Policy points", result["points"], delta=result["points"] - previous["result"]["points"])
         b.metric("Project spending", _cr(result["spent"]),
-                 delta=f"{(result['spent'] - baseline['result']['spent']) / CRORE:+.2f} cr")
+                 delta=f"{(result['spent'] - previous['result']['spent']) / CRORE:+.2f} cr")
         c.metric("Unallocated", _cr(result["unallocated"]),
-                 delta=f"{(result['unallocated'] - baseline['result']['unallocated']) / CRORE:+.2f} cr")
+                 delta=f"{(result['unallocated'] - previous['result']['unallocated']) / CRORE:+.2f} cr")
         st.write("**Added:** " + (", ".join(names[key] for key in sorted(after - before)) or "None"))
         st.write("**Removed:** " + (", ".join(names[key] for key in sorted(before - after)) or "None"))
+        st.caption("Compared with the previous verified solve for the same institution snapshot and selection.")
+    else:
+        st.info("Generate another plan with this same institution selection to compare scenarios. Project-level alternatives are available below.")
     st.subheader("Inspect one project")
     options = {f"{row['id']} · {row['name']}": row for row in run["problem"]["projects"]}
     chosen = st.selectbox("Project", list(options), index=1)
@@ -412,7 +431,7 @@ def explain(services, context):
         st.info(alternative["reason"])
     st.subheader("Take the plan to a review")
     st.write("The plan shows inputs, spending and trade-offs. A human reviewer can record a review; this does not approve expenditure.")
-    st.button("See full budget again", on_click=_next, args=(context, "Budget distribution"))
+    st.button("See full budget again", on_click=_next, args=(context, "Recommended Allocation"))
 
 
 PAGES = {
